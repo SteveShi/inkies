@@ -1,5 +1,7 @@
 # Inkies 🖋️
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 **Inkies** is a powerful, lightweight macOS editor and live previewer for the **Ink** narrative scripting language (by [inkle](https://www.inklestudios.com/)). It’s designed to provide a sleek, modern, and localized experience for writers and game developers.
 
 <p align="center">
