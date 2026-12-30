@@ -72,8 +72,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-        with:
-          lfs: true
 
       - name: Prepare Environment
         run: |
@@ -123,7 +121,6 @@ jobs:
           cp -R ./DerivedData/Build/Products/Release/inkies.app Build/Universal/
           # Sign nested components first (inside-out) to prevent outer deep signing from applying entitlements to helper binaries
           codesign --force --sign - --options=runtime Build/Universal/inkies.app/Contents/Frameworks/Sparkle.framework
-          codesign --force --sign - --options=runtime --entitlements inkies/inkies.entitlements Build/Universal/inkies.app/Contents/MacOS/inklecate
           codesign --force --sign - --options=runtime --entitlements inkies/inkies.entitlements Build/Universal/inkies.app
 
       - name: Split Architectures (arm64)
@@ -138,7 +135,6 @@ jobs:
           
           # Re-sign thinned nested components and app bundle
           codesign --force --sign - --options=runtime Build/arm64/inkies.app/Contents/Frameworks/Sparkle.framework
-          codesign --force --sign - --options=runtime --entitlements inkies/inkies.entitlements Build/arm64/inkies.app/Contents/MacOS/inklecate
           codesign --force --sign - --options=runtime --entitlements inkies/inkies.entitlements Build/arm64/inkies.app
 
       - name: Create DMGs and ZIPs

@@ -1,48 +1,67 @@
-import Foundation
 import CryptoKit
-#if os(macOS)
-import Darwin
-#endif
+import Foundation
+
+nonisolated struct InkCompilationResult: Sendable, Equatable {
+    let json: String?
+    let issues: [InkIssue]
+    let succeeded: Bool
+    let rawError: String?
+    let isExternalBackendFailure: Bool
+
+    init(
+        json: String?,
+        issues: [InkIssue],
+        succeeded: Bool,
+        rawError: String?,
+        isExternalBackendFailure: Bool = false
+    ) {
+        self.json = json
+        self.issues = issues
+        self.succeeded = succeeded
+        self.rawError = rawError
+        self.isExternalBackendFailure = isExternalBackendFailure
+    }
+}
+
+nonisolated struct InkStoryStats: Sendable, Equatable {
+    let words: Int
+    let knots: Int
+    let stitches: Int
+    let functions: Int
+    let choices: Int
+    let gathers: Int
+    let diverts: Int
+    let characters: Int
+    let lines: Int
+}
+
+nonisolated protocol InkCompilationBackend: Sendable {
+    var cacheNamespace: String { get }
+    func compile(_ inkCode: String, includedFiles: [String: String]) async throws -> InkCompilationResult
+    func stats(_ inkCode: String, includedFiles: [String: String]) async -> InkStoryStats
+}
 
 // MARK: - Compilation Cache
 actor CompilationCache {
     static let shared = CompilationCache()
 
-    private var cache: [String: CacheEntry] = [:]
+    private var cache: [String: InkCompilationResult] = [:]
     private let maxCacheSize = 50
     private var accessOrder: [String] = []
 
-    struct CacheEntry {
-        let compiledResult: String
-        let timestamp: Date
-        let hash: String
+    func get(for key: String) -> InkCompilationResult? {
+        guard let entry = cache[key] else { return nil }
+        updateAccessOrder(for: key)
+        return entry
     }
 
-    func getCachedResult(for inkCode: String) -> String? {
-        let codeHash = hashString(inkCode)
-
-        if let entry = cache[codeHash] {
-            updateAccessOrder(for: codeHash)
-            return entry.compiledResult
+    func set(_ result: InkCompilationResult, for key: String) {
+        if cache.count >= maxCacheSize, !accessOrder.isEmpty {
+            let oldest = accessOrder.removeFirst()
+            cache.removeValue(forKey: oldest)
         }
-        return nil
-    }
-
-    func cacheResult(inkCode: String, compiledResult: String) {
-        let codeHash = hashString(inkCode)
-
-        if cache.count >= maxCacheSize {
-            removeOldestEntry()
-        }
-
-        let entry = CacheEntry(
-            compiledResult: compiledResult,
-            timestamp: Date(),
-            hash: codeHash
-        )
-
-        cache[codeHash] = entry
-        updateAccessOrder(for: codeHash)
+        cache[key] = result
+        updateAccessOrder(for: key)
     }
 
     func clearCache() {
@@ -50,278 +69,197 @@ actor CompilationCache {
         accessOrder.removeAll()
     }
 
-    private func hashString(_ string: String) -> String {
-        // 使用 SHA256 摘要,避免把整篇文本再 base64 复制一份占用内存
-        let digest = SHA256.hash(data: Data(string.utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
-    }
-
-    private func updateAccessOrder(for hash: String) {
-        accessOrder.removeAll { $0 == hash }
-        accessOrder.append(hash)
-    }
-
-    private func removeOldestEntry() {
-        guard !accessOrder.isEmpty else { return }
-        let oldestHash = accessOrder.removeFirst()
-        cache.removeValue(forKey: oldestHash)
+    private func updateAccessOrder(for key: String) {
+        accessOrder.removeAll { $0 == key }
+        accessOrder.append(key)
     }
 }
 
-// MARK: - Ink Compiler Class
+// MARK: - Ink Compiler Facade
 actor InkCompiler {
     static let shared = InkCompiler()
-    private var currentProcess: Process?
 
-    private var pendingCompilation: Task<String, Error>?
+    private let jsBackend = JSInkCompilerBackend()
+    private let externalBackend = ExternalInklecateBackend()
+    private var pendingCompilation: Task<InkCompilationResult, Error>?
 
-    func findInklecate() -> String? {
-        // Find helper binary in Contents/Helpers using path(forAuxiliaryExecutable:)
-        if let helperPath = Bundle.main.path(forAuxiliaryExecutable: "inklecate") {
-            return verifiedPath(helperPath)
-        }
-        return nil
-    }
-
-    private func verifiedPath(_ path: String) -> String? {
-        #if os(macOS)
-        let cPath = (path as NSString).fileSystemRepresentation
-        _ = removexattr(cPath, "com.apple.quarantine", 0)
-        #endif
-
-        if FileManager.default.isExecutableFile(atPath: path) {
-            return path
-        }
-        // Try to fix permissions if we are not sandboxed
-        let attr = [FileAttributeKey.posixPermissions: 0o755]
-        do {
-            try FileManager.default.setAttributes(attr, ofItemAtPath: path)
-            return path
-        } catch {
-            return path
+    private func activeBackend() -> any InkCompilationBackend {
+        switch CompilerSettingsStorage.backendMode {
+        case .embeddedJS:
+            return jsBackend
+        case .externalInklecate:
+            return externalBackend
         }
     }
 
-    func analyzeIssues(_ inkCode: String) async -> [InkIssue] {
-        do {
-            // Run compilation but ignore JSON output, just capture issues
-            _ = try await performCompilation(inkCode, captureIssuesOnly: true)
-            return []
-        } catch let error as NSError {
-            if let output = error.userInfo[NSLocalizedDescriptionKey] as? String {
-                return parseIssues(from: output)
-            }
-            return []
-        } catch {
-            return []
-        }
+    func clearCache() async {
+        await CompilationCache.shared.clearCache()
     }
 
-    private func parseIssues(from output: String) -> [InkIssue] {
-        var issues: [InkIssue] = []
-        let lines = output.components(separatedBy: .newlines)
-        
-        // Regex to match ERROR: 'temp_...ink' line 2: Message
-        // Or WARNING: 'temp_...ink' line 5: Message
-        let pattern = #"(ERROR|WARNING): '.*?' line (\d+): (.*)"#
-        let regex = try? NSRegularExpression(pattern: pattern, options: [])
-        
-        for line in lines {
-            let range = NSRange(line.startIndex..., in: line)
-            if let match = regex?.firstMatch(in: line, options: [], range: range) {
-                if let typeRange = Range(match.range(at: 1), in: line),
-                   let lineRange = Range(match.range(at: 2), in: line),
-                   let msgRange = Range(match.range(at: 3), in: line) {
-                    
-                    let typeStr = String(line[typeRange])
-                    let lineNumber = Int(line[lineRange]) ?? 0
-                    let message = String(line[msgRange]).trimmingCharacters(in: .whitespaces)
-                    
-                    let type: InkIssue.IssueType = typeStr == "WARNING" ? .warning : .error
-                    issues.append(InkIssue(type: type, lineNumber: lineNumber, message: message))
-                }
-            }
-        }
-        return issues
-    }
-
-    func compile(_ inkCode: String) async throws -> String {
-        // Check cache first
-        if let cachedResult = await CompilationCache.shared.getCachedResult(for: inkCode) {
-            return cachedResult
+    func compile(
+        _ inkCode: String,
+        includedFiles: [String: String] = [:]
+    ) async throws -> InkCompilationResult {
+        let backend = activeBackend()
+        let cacheKey = makeCacheKey(
+            namespace: backend.cacheNamespace,
+            inkCode: inkCode,
+            includedFiles: includedFiles
+        )
+        if let cached = await CompilationCache.shared.get(for: cacheKey) {
+            return cached
         }
 
-        // Cancel any pending compilation
         pendingCompilation?.cancel()
 
-        // Create new compilation task
-        let compilationTask = Task<String, Error> {
-            return try await performCompilation(inkCode)
+        let task = Task<InkCompilationResult, Error> {
+            do {
+                return try await backend.compile(inkCode, includedFiles: includedFiles)
+            } catch let extErr as ExternalCompilerError {
+                return InkCompilationResult(
+                    json: nil,
+                    issues: [],
+                    succeeded: false,
+                    rawError: extErr.localizedDescription,
+                    isExternalBackendFailure: true
+                )
+            }
         }
+        pendingCompilation = task
 
-        pendingCompilation = compilationTask
-
-        do {
-            let result = try await compilationTask.value
-            // Cache the successful result
-            await CompilationCache.shared.cacheResult(inkCode: inkCode, compiledResult: result)
-            return result
-        } catch {
-            throw error
+        let result = try await task.value
+        if !result.isExternalBackendFailure {
+            await CompilationCache.shared.set(result, for: cacheKey)
         }
+        return result
     }
 
-    private func performCompilation(_ inkCode: String, captureIssuesOnly: Bool = false) async throws -> String {
-        // 只有主编译任务才打断上一次未完成的主编译进程；语法分析不干扰主编译进程
-        if !captureIssuesOnly {
-            if let existing = currentProcess, existing.isRunning {
-                existing.terminate()
-            }
+    func compileJSONOnly(
+        _ inkCode: String,
+        includedFiles: [String: String] = [:]
+    ) async throws -> String {
+        let result = try await compile(inkCode, includedFiles: includedFiles)
+        if let json = result.json, result.succeeded {
+            return json
         }
-
-        guard let compilerPath = findInklecate() else {
-            throw NSError(
-                domain: "InkCompiler", code: 404,
-                userInfo: [NSLocalizedDescriptionKey: "inklecate compiler not found in bundle."])
-        }
-
-        // 1. Prepare temporary files
-        let uuid = UUID().uuidString
-        let tempDir = FileManager.default.temporaryDirectory
-        let tempInkFile = tempDir.appendingPathComponent("temp_\(uuid).ink")
-        let tempJsonFile = tempDir.appendingPathComponent("temp_\(uuid).json")
-
-        do {
-            try inkCode.write(to: tempInkFile, atomically: true, encoding: .utf8)
-        } catch {
-            throw NSError(
-                domain: "InkCompiler", code: 500,
-                userInfo: [
-                    NSLocalizedDescriptionKey:
-                        "Failed to write temp file: \(error.localizedDescription)"
-                ])
-        }
-
-        // 2. Run inklecate process
-        let process = Process()
-        let compilerURL = URL(fileURLWithPath: compilerPath)
-        process.executableURL = compilerURL
-        process.arguments = ["-o", tempJsonFile.path, tempInkFile.path]
-
-        // Set working directory to Contents/Resources/Compiler where DLLs are located
-        if let resourcesURL = Bundle.main.resourceURL {
-            process.currentDirectoryURL = resourcesURL.appendingPathComponent("Compiler")
-        } else {
-            process.currentDirectoryURL = compilerURL.deletingLastPathComponent()
-        }
-
-        let outputPipe = Pipe()
-        let errorPipe = Pipe()
-        process.standardOutput = outputPipe
-        process.standardError = errorPipe
-
-        let outputBuffer = PipeBuffer()
-        let errorBuffer = PipeBuffer()
-        outputPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if data.isEmpty {
-                handle.readabilityHandler = nil
-            } else {
-                outputBuffer.append(data)
-            }
-        }
-        errorPipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if data.isEmpty {
-                handle.readabilityHandler = nil
-            } else {
-                errorBuffer.append(data)
-            }
-        }
-
-        if !captureIssuesOnly {
-            self.currentProcess = process
-        }
-
-        return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                process.terminationHandler = { process in
-                    let status = process.terminationStatus
-                    // 确保所有数据被读取完毕(readabilityHandler 已在后台 drain)
-                    outputPipe.fileHandleForReading.readabilityHandler = nil
-                    errorPipe.fileHandleForReading.readabilityHandler = nil
-                    let outStr = String(data: outputBuffer.snapshot(), encoding: .utf8) ?? ""
-                    let errStr = String(data: errorBuffer.snapshot(), encoding: .utf8) ?? ""
-                    let combinedOutput = outStr + "\n" + errStr
-
-                    if status == 0 {
-                        if captureIssuesOnly {
-                            continuation.resume(returning: "")
-                        } else {
-                            do {
-                                if FileManager.default.fileExists(atPath: tempJsonFile.path) {
-                                    let jsonData = try Data(contentsOf: tempJsonFile)
-                                    let jsonString = String(data: jsonData, encoding: .utf8) ?? ""
-                                    continuation.resume(returning: jsonString)
-                                } else {
-                                    if outStr.trimmingCharacters(in: .whitespaces).hasPrefix("{") {
-                                        continuation.resume(returning: outStr)
-                                    } else {
-                                        throw NSError(domain: "InkCompiler", code: 500, 
-                                            userInfo: [NSLocalizedDescriptionKey: "Compiler exited 0 but temp.json missing and stdout not JSON.\nSTDOUT: \(outStr)\nSTDERR: \(errStr)"])
-                                    }
-                                }
-                            } catch {
-                                continuation.resume(throwing: error)
-                            }
-                        }
-                    } else {
-                        var errorMsg = combinedOutput
-                        if errorMsg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            errorMsg = "Compiler failed with exit code \(status) (No output message)"
-                        }
-                        
-                        continuation.resume(
-                            throwing: NSError(
-                                domain: "InkCompiler", code: Int(status),
-                                userInfo: [NSLocalizedDescriptionKey: errorMsg]))
-                    }
-
-                    // Cleanup temp files
-                    try? FileManager.default.removeItem(at: tempInkFile)
-                    try? FileManager.default.removeItem(at: tempJsonFile)
-                }
-
-                do {
-                    try process.run()
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
-        } onCancel: {
-            if process.isRunning {
-                process.terminate()
-            }
-        }
-    }
-}
-
-// MARK: - Thread-safe Pipe Buffer
-// 显式标记 nonisolated,避免在 MainActor 默认隔离模式下被推断为主线程隔离。
-// 内部以 NSLock 保护数据,自身线程安全。
-private final class PipeBuffer: @unchecked Sendable {
-    nonisolated(unsafe) private var data = Data()
-    private let lock = NSLock()
-
-    nonisolated func append(_ chunk: Data) {
-        lock.lock()
-        data.append(chunk)
-        lock.unlock()
+        let summary = result.issues
+            .filter { $0.type == .error }
+            .map { "Line \($0.lineNumber): \($0.message)" }
+            .joined(separator: "\n")
+        let fallback = result.rawError ?? "Ink compilation failed."
+        throw NSError(
+            domain: "InkCompiler",
+            code: 1,
+            userInfo: [NSLocalizedDescriptionKey: summary.isEmpty ? fallback : summary]
+        )
     }
 
-    nonisolated func snapshot() -> Data {
-        lock.lock()
-        defer { lock.unlock() }
-        return data
+    func stats(
+        _ inkCode: String,
+        includedFiles: [String: String] = [:]
+    ) async -> InkStoryStats {
+        await activeBackend().stats(inkCode, includedFiles: includedFiles)
+    }
+
+    private func makeCacheKey(
+        namespace: String,
+        inkCode: String,
+        includedFiles: [String: String]
+    ) -> String {
+        var hasher = SHA256()
+        hasher.update(data: Data("\(namespace)\u{0}".utf8))
+        hasher.update(data: Data(inkCode.utf8))
+        for key in includedFiles.keys.sorted() {
+            hasher.update(data: Data("\u{0}\(key)\u{0}".utf8))
+            hasher.update(data: Data((includedFiles[key] ?? "").utf8))
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    nonisolated static func fallbackStats(
+        inkCode: String,
+        characters: Int,
+        lines: Int
+    ) -> InkStoryStats {
+        let outline = InkOutlineParser.parse(inkCode)
+        let knots = outline.filter { $0.kind == .knot }.count
+        let stitches = outline.filter { $0.kind == .stitch }.count
+        let functions = outline.filter { $0.kind == .function }.count
+        let words = inkCode.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).count
+        return InkStoryStats(
+            words: words,
+            knots: knots,
+            stitches: stitches,
+            functions: functions,
+            choices: 0,
+            gathers: 0,
+            diverts: 0,
+            characters: characters,
+            lines: lines
+        )
+    }
+
+    nonisolated static func sanitizeIncludeFilename(_ rawTitle: String) -> String {
+        let base = rawTitle
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "\\", with: "_")
+            .replacingOccurrences(of: "..", with: "_")
+        guard !base.isEmpty else { return "" }
+        return base.lowercased().hasSuffix(".ink") ? base : "\(base).ink"
+    }
+
+    nonisolated static func parseIssueLine(
+        _ raw: String,
+        mainFilename: String,
+        fallbackType: InkIssue.IssueType? = nil
+    ) -> InkIssue? {
+        let firstLine = raw
+            .components(separatedBy: .newlines)
+            .first?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !firstLine.isEmpty else { return nil }
+
+        let fullPattern = #"^(?:(ERROR|WARNING|TODO):\s*)?(?:'([^']*)'\s*)?(?:line\s+(\d+):\s*)?(.*)$"#
+        guard let regex = try? NSRegularExpression(pattern: fullPattern, options: []) else {
+            return nil
+        }
+
+        let range = NSRange(firstLine.startIndex..., in: firstLine)
+        guard let match = regex.firstMatch(in: firstLine, options: [], range: range),
+              let msgRange = Range(match.range(at: 4), in: firstLine) else {
+            return nil
+        }
+
+        let explicitType: InkIssue.IssueType? = {
+            guard match.range(at: 1).location != NSNotFound,
+                  let r = Range(match.range(at: 1), in: firstLine) else { return nil }
+            switch String(firstLine[r]) {
+            case "WARNING": return .warning
+            case "TODO": return .todo
+            default: return .error
+            }
+        }()
+
+        guard let issueType = explicitType ?? fallbackType else {
+            return nil
+        }
+
+        let rawFile: String? = {
+            guard match.range(at: 2).location != NSNotFound,
+                  let r = Range(match.range(at: 2), in: firstLine) else { return nil }
+            let name = URL(fileURLWithPath: String(firstLine[r])).lastPathComponent
+            return name == mainFilename ? nil : name
+        }()
+
+        let lineNumber: Int = {
+            guard match.range(at: 3).location != NSNotFound,
+                  let r = Range(match.range(at: 3), in: firstLine) else { return 1 }
+            return max(1, Int(firstLine[r]) ?? 1)
+        }()
+
+        let message = String(firstLine[msgRange]).trimmingCharacters(in: .whitespaces)
+        guard !message.isEmpty else { return nil }
+        return InkIssue(type: issueType, lineNumber: lineNumber, message: message, filename: rawFile)
     }
 }

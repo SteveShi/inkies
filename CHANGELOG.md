@@ -2,6 +2,47 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-30
+
+### Added
+- **In-Process `ink-full.js` Compiler (JavaScriptCore)**: Replaced the 131 MB bundled `.NET` `inklecate` binary with offline `inkjs@2.4.1` (`ink-full.js`, 243 KB, `inkVersion 21`), cutting app bundle size by >130 MB and accelerating large-story compilation by 4x with zero disk I/O.
+- **Optional Local `inklecate` Settings (`⌘,`)**: Added native macOS Settings allowing teams to point to a local `inklecate` binary with Security-Scoped Bookmarks, auto-detection (Homebrew / Inky.app / `~/.local/bin`), smoke-test validation, and one-click fallback to the built-in compiler.
+- **Apple HIG & macOS 26 Native Liquid Glass**: Collapsible `NavigationSplitView` sidebar with native `.searchable`, `ContentUnavailableView` empty states, macOS 26 `GlassEffectContainer` / `.glassEffect` floating editor & preview capsules, and `ToolbarSpacer` grouped toolbars (with graceful `.regularMaterial` fallback on macOS 14.6–15).
+- **Inky-Grade Inspector & Navigation (`⌥⌘I` / `⌘P`)**: Added a three-tab right Inspector (**Issues** for `ERROR`/`WARNING`/`TODO` + runtime diagnostics with click-to-jump, **Outline** for knots/stitches/functions with play-from-node, and live **Variables** watcher) plus a centered **Go to Anything** (`⌘P`) command sheet.
+- **System / Light / Dark Appearance**: Added toolbar and menu appearance switcher (`Match System`, `Light Mode`, `Dark Mode`) with a unified WCAG AA+ palette (all 46 editor/syntax/preview color pairs verified >= 5.03:1) and flicker-free live WebView theme updates.
+- **Full Ink 1.1+ Syntax & Engine Parity**: Upgraded `InkHighlighter` and `InkSnippets` for parameterized knots/functions, Unicode identifiers, space-separated nested choices/gathers, suppression brackets `[...]`, tunnels/threads/glue, built-in functions, list operators, escapes, and `TODO:` markers; enabled in-library `INCLUDE`, `EXTERNAL` preview stubs, `ChoosePathString` start-node selection, live tag visibility toggle, and official `GenerateStats()` document statistics.
+
+### Changed
+- **Redesigned Top-Right Toolbar**: Replaced 6 ambiguous icons with 3 semantic groups (`Step Back` + `Restart Story` | `Appearance` + `Export` | `Inspector`), moving live-compile controls into the editor's bottom Liquid Glass bar.
+- **Incremental Preview Engine**: Loaded the preview WebView shell once and applied story updates, theme changes, tag visibility, and path jumps over the JS bridge without full-page reloads or losing playback progress.
+- **Native Editor Find & Cursor Insertion**: Restored `⌘F` / `⌥⌘F` to `NSTextView`'s native find & replace bar, inserted snippets at the caret while preserving Undo history, and added issue tooltips on the line-number ruler.
+
+### Fixed
+- Fixed `LineNumberRulerView` painting over `NSTextView` on macOS 14+ where `NSView.clipsToBounds` defaults to `false`.
+- Fixed menu items (`Export*`, `Next Issue`, `Tags visible`) that were previously disconnected or placeholder toggles.
+- Fixed `updateStory` not syncing `storyContent` for `Restart`/`Undo` after edits.
+
+---
+
+### Chinese
+### 新增
+- **进程内 `ink-full.js` 编译器（JavaScriptCore）**：用离线打包的 `inkjs@2.4.1`（`ink-full.js`，243 KB，`inkVersion 21`）替代 131 MB 的 `.NET` `inklecate` 二进制，安装包瘦身超过 130 MB，大型剧本热编译提速 4 倍且零磁盘临时文件 I/O。
+- **可选本机 `inklecate` 设置界面（`⌘,`）**：新增原生 macOS 设置窗口，支持按需指向本机安装的 `inklecate`，提供 Security-Scoped Bookmark 持久化、标准路径自动探测（Homebrew / Inky.app / `~/.local/bin`）、选择即冒烟验证，以及故障时一键切回内置编译器。
+- **Apple HIG 与 macOS 26 原生 Liquid Glass 界面**：可折叠 `NavigationSplitView` 侧边栏与原生 `.searchable` 筛选、`ContentUnavailableView` 空态引导、macOS 26 原生 `GlassEffectContainer` / `.glassEffect` 底部浮动胶囊与 `ToolbarSpacer` 分组工具栏（macOS 14.6–15 自动优雅回退）。
+- **对标 Inky 的右侧检查器与快速跳转（`⌥⌘I` / `⌘P`）**：新增三页签检查器（**问题**支持 `ERROR`/`WARNING`/`TODO` 与运行时错误点击跳行、**大纲**支持节点/分支/函数导航与从指定节点直接试玩、**变量**实时监视 `VAR`/`LIST` 变化）以及 `⌘P` 快速跳转面板。
+- **跟随系统 / 浅色 / 暗色模式与 WCAG AA+ 可读性**：右上角工具栏与菜单直达外观切换，统一编辑器、行号标尺、语法高亮与预览区语义调色板（全部 46 组配色对比度 ≥ 5.03:1），切换主题零闪烁、不丢试玩进度。
+- **Ink 1.1+ 全语法与内核深度适配**：全面升级语法高亮与代码片段（带参 Knot/Function、中文等 Unicode 标识符、多级空格选择/汇合点、抑制括号 `[...]`、Tunnel/Thread/Glue、内置函数、列表运算符、转义符与 `TODO:` 高亮）；支持同库多文档 `INCLUDE`、未绑定 `EXTERNAL` 自动预览桩、起始节点选择、真实 `# tag` 显隐开关与官方精准结构统计。
+
+### 变更
+- **重塑右上角工具栏**：将原有 6 个指示不明的图标精简重构为 3 个清晰语义组（回退一步 + 重头试玩 | 外观切换 + 导出 | 检查器开关），实时编译开关移入编辑器底部 Liquid Glass 状态胶囊。
+- **增量无重载预览引擎**：WebView 外壳仅加载一次，剧本热更、主题切换、标签开关与节点跳转全走 JS Bridge 增量同步，自动保留/重放试玩进度。
+- **原生编辑器查找与光标插入**：`⌘F` / `⌥⌘F` 归还给编辑器原生查找替换栏；代码片段改为在光标处插入并保留 Undo 栈；行号区支持悬停查看问题详情 Tooltip。
+
+### 修复
+- 修复 macOS 14+ 中 `NSView.clipsToBounds` 默认为 `false` 导致行号标尺越界遮挡编辑正文的问题。
+- 修复菜单栏中未接线或占位的导出、`Next Issue` 与 `Tags visible` 开关。
+- 修复编辑剧本后 `Restart` / `Undo` 未同步最新编译内容导致回退到旧版剧本的缺陷。
+
 ## [1.1.4] - 2026-07-24
 
 ### Added

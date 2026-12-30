@@ -1,100 +1,162 @@
 import AppKit
 import SwiftUI
 
-class InkHighlighter {
-    // 规则结构:预编译后的正则 + 颜色 + 是否粗体
-    private struct Rule {
-        let regex: NSRegularExpression
-        let color: NSColor
-        let bold: Bool
+enum InkHighlighter {
+    private enum TokenRole {
+        case heading
+        case choice
+        case choiceBracket
+        case gather
+        case divert
+        case glue
+        case logicLine
+        case keyword
+        case builtin
+        case interpolation
+        case label
+        case tag
+        case string
+        case comment
+        case todo
     }
 
-    private static let baseFont: NSFont = .monospacedSystemFont(ofSize: 13, weight: .regular)
-    private static let boldFont: NSFont = .monospacedSystemFont(ofSize: 13, weight: .bold)
+    private struct Rule {
+        let regex: NSRegularExpression
+        let role: TokenRole
+        let bold: Bool
+        let italic: Bool
+    }
 
-    // 规则按"先涂底,后覆盖"的语义排列。
-    // NSAttributedString 后写的属性会覆盖先写的,因此:
-    //   1) 先涂所有语法符号
-    //   2) 再涂 tag(#...)
-    //   3) 再涂字符串("..."),让字符串内的语法不再着色
-    //   4) 最后涂注释(// 和 /* */),让注释内一切高亮被还原为灰
+    private static let baseFont: NSFont = .monospacedSystemFont(ofSize: 13.5, weight: .regular)
+    private static let boldFont: NSFont = .monospacedSystemFont(ofSize: 13.5, weight: .semibold)
+    private static let italicFont: NSFont = {
+        let descriptor = baseFont.fontDescriptor.withSymbolicTraits(.italic)
+        return NSFont(descriptor: descriptor, size: 13.5) ?? baseFont
+    }()
+
+    // Ordered from base layers to highest-precedence overrides (strings -> comments -> TODO).
     private static let rules: [Rule] = {
-        let patterns: [(String, NSColor, Bool)] = [
-            // ---- 1. 结构 ----
-            // Knot:  === name ===  或  === name
-            (#"^\s*={2,}\s*\w+\s*(?:={2,}\s*)?$"#, .systemPurple, true),
-            // Stitch:  = name  (单等号,行首)
-            (#"^\s*=\s*\w+\s*$"#, .systemPurple, true),
+        let definitions: [(String, TokenRole, Bool, Bool)] = [
+            // 1. Structure: Knots, Functions, Stitches (with optional parameters & Unicode names)
+            (#"^\s*={2,}\s*(?:function\s+)?[\p{L}\p{N}_]+(?:\s*\([^)\n]*\))?\s*=*"#, .heading, true, false),
+            (#"^\s*=(?!=)\s*[\p{L}\p{N}_]+(?:\s*\([^)\n]*\))?"#, .heading, true, false),
 
-            // ---- 2. Choices ----
-            // *   或  + ,允许嵌套层级(* * *)
-            (#"^\s*[\*\+]+\s*"#, .systemGreen, true),
-            // Choice label:  (label_name)
-            (#"\([A-Za-z_]\w*\)"#, .systemTeal, false),
+            // 2. Logic lines (~ ...)
+            (#"^\s*~[^\n]*"#, .logicLine, false, false),
 
-            // ---- 3. Gather ----
-            // 行首单 dash,后面不接 dash / > / =
-            (#"^\s*-(?![\->=])"#, .systemOrange, true),
+            // 3. Choices (* / + including space-separated nested markers like * * * and fallback * ->)
+            (#"^\s*(?:[\*\+]\s*)+"#, .choice, true, false),
+            // Choice suppression brackets [ ... ] on choice lines (group 1)
+            (#"^\s*(?:[\*\+]\s*)+[^\[\n]*(\[[^\]\n]*\])"#, .choiceBracket, false, false),
 
-            // ---- 4. Diversions ----
-            // Tunnel return  ->->
-            (#"->->"#, .systemBlue, true),
-            // 普通跳转  -> name 或 -> name.stitch
-            (#"->\s*\w+(?:\.\w+)*"#, .systemBlue, true),
-            // 线程  <-
-            (#"<-"#, .systemBlue, true),
+            // 4. Gathers (- / - - excluding -> and --)
+            (#"^\s*(?:-(?![->=])\s*)+"#, .gather, true, false),
 
-            // ---- 5. Glue ----
-            (#"<>"#, .systemPink, true),
+            // 5. Choice & Gather labels: (label_name) (group 1)
+            (#"(?:[\*\+\-])\s*(\([\p{L}_][\p{L}\p{N}_]*\))"#, .label, false, false),
 
-            // ---- 6. 文本插值 / 序列  {...} ----
-            // 不跨行、不递归,够用即可
-            (#"\{[^{}\n]*\}"#, .systemTeal, false),
+            // 6. Diversions, Tunnels & Threads
+            (#"->->(?:\s*[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)*)?"#, .divert, true, false),
+            (#"->\s*[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)*(?:\s*\([^)\n]*\))?(?:\s*->)?"#, .divert, true, false),
+            (#"->(?=\s|$)"#, .divert, true, false),
+            (#"<-\s*[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)*(?:\s*\([^)\n]*\))?"#, .divert, true, false),
+            (#"<-"#, .divert, true, false),
 
-            // ---- 7. Logic 行  ~ ... ----
-            (#"^\s*~.*"#, .systemRed, false),
+            // 7. Glue
+            (#"<>"#, .glue, true, false),
 
-            // ---- 8. 关键字 ----
-            (#"\b(VAR|CONST|LIST|temp|INCLUDE|EXTERNAL|END|DONE|START|true|false|not|and|or|mod|ref|return)\b"#, .systemRed, true),
+            // 8. Inline logic, sequences ({&...|...}, {~...|...}, {!...|...}), and interpolations
+            (#"(?<!\\)\{(?:[^{}\n]|(?<!\\)\\[{}])*\}"#, .interpolation, false, false),
+            // Multi-line logic branch markers (- else: / - value:)
+            (#"^\s*-\s*else\s*:"#, .keyword, true, false),
 
-            // ---- 9. Tags(行内或独立) ----
-            // 必须在字符串之前,这样字符串里的 # 会被字符串再覆盖回来
-            (#"#[^\n]*"#, .systemGray, false),
+            // 9. Keywords & list operators
+            (#"\b(VAR|CONST|LIST|temp|INCLUDE|EXTERNAL|END|DONE|START|true|false|not|and|or|mod|ref|return|else|has|hasnt|function)\b"#, .keyword, true, false),
+            (#"(?<!\w)(\?!|\?)(?!\w)"#, .keyword, true, false),
 
-            // ---- 10. 字符串 ----
-            (#""[^"\n]*""#, .systemBrown, false),
+            // 10. Built-in Ink functions
+            (#"\b(RANDOM|SEED_RANDOM|CHOICE_COUNT|TURNS|TURNS_SINCE|READ_COUNT|LIST_COUNT|LIST_MIN|LIST_MAX|LIST_ALL|LIST_INVERT|LIST_RANGE|LIST_RANDOM|LIST_VALUE|INT|FLOOR|CEILING|FLOAT|POW)\b"#, .builtin, true, false),
 
-            // ---- 11. 注释(最后,覆盖一切) ----
-            (#"//[^\n]*"#, .systemGray, false),
-            (#"/\*[\s\S]*?\*/"#, .systemGray, false),
+            // 11. Tags (ignoring escaped \#; preserves dynamic {expr} visibility below)
+            (#"(?<!\\)#[^\n]*"#, .tag, false, false),
+
+            // 12. Strings (supports escaped quotes \")
+            (#""(?:[^"\\\n]|\\.)*""#, .string, false, false),
+
+            // 13. Comments (ignore :// inside URLs)
+            (#"(?<!:)//[^\n]*"#, .comment, false, true),
+            (#"/\*[\s\S]*?\*/"#, .comment, false, true),
+
+            // 14. TODO markers (official Ink TODO lines and // TODO comments)
+            (#"^\s*TODO:[^\n]*"#, .todo, true, false),
+            (#"//\s*TODO:[^\n]*"#, .todo, true, false),
         ]
-        return patterns.compactMap { pattern, color, bold in
+
+        return definitions.compactMap { pattern, role, bold, italic in
             guard let regex = try? NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines]) else {
                 return nil
             }
-            return Rule(regex: regex, color: color, bold: bold)
+            return Rule(regex: regex, role: role, bold: bold, italic: italic)
         }
     }()
 
-    static func highlight(_ text: String, theme: AppTheme) -> NSAttributedString {
+    static func highlight(_ text: String, colorScheme: ColorScheme) -> NSAttributedString {
+        let palette = EditorPalette.resolved(for: colorScheme)
         let attributedString = NSMutableAttributedString(string: text)
-        let range = NSRange(text.startIndex..., in: text)
+        let fullRange = NSRange(text.startIndex..., in: text)
 
-        // 默认样式
-        let defaultColor: NSColor = theme == .dark ? .white : .black
-        attributedString.addAttribute(.font, value: baseFont, range: range)
-        attributedString.addAttribute(.foregroundColor, value: defaultColor, range: range)
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineSpacing = 3
+
+        attributedString.addAttributes(
+            [
+                .font: baseFont,
+                .foregroundColor: palette.editorText,
+                .paragraphStyle: paragraphStyle,
+            ],
+            range: fullRange
+        )
 
         for rule in rules {
-            let font = rule.bold ? boldFont : baseFont
-            rule.regex.enumerateMatches(in: text, options: [], range: range) { match, _, _ in
-                if let matchRange = match?.range {
-                    attributedString.addAttribute(.foregroundColor, value: rule.color, range: matchRange)
-                    attributedString.addAttribute(.font, value: font, range: matchRange)
+            let color = color(for: rule.role, in: palette)
+            let font: NSFont = rule.bold ? boldFont : (rule.italic ? italicFont : baseFont)
+
+            rule.regex.enumerateMatches(in: text, options: [], range: fullRange) { match, _, _ in
+                guard let match else { return }
+                let targetRange: NSRange
+                if (rule.role == .choiceBracket || rule.role == .label),
+                   match.numberOfRanges > 1,
+                   match.range(at: 1).location != NSNotFound {
+                    targetRange = match.range(at: 1)
+                } else {
+                    targetRange = match.range
                 }
+                guard targetRange.location != NSNotFound, targetRange.length > 0 else { return }
+                attributedString.addAttribute(.foregroundColor, value: color, range: targetRange)
+                attributedString.addAttribute(.font, value: font, range: targetRange)
             }
         }
 
         return attributedString
+    }
+
+    private static func color(for role: TokenRole, in palette: EditorPalette) -> NSColor {
+        switch role {
+        case .heading: return palette.syntaxHeading
+        case .choice: return palette.syntaxChoice
+        case .choiceBracket: return palette.syntaxChoiceBracket
+        case .gather: return palette.syntaxGather
+        case .divert: return palette.syntaxDivert
+        case .glue: return palette.syntaxGlue
+        case .logicLine: return palette.syntaxLogicLine
+        case .keyword: return palette.syntaxKeyword
+        case .builtin: return palette.syntaxBuiltin
+        case .interpolation: return palette.syntaxInterpolation
+        case .label: return palette.syntaxLabel
+        case .tag: return palette.syntaxTag
+        case .string: return palette.syntaxString
+        case .comment: return palette.syntaxComment
+        case .todo: return palette.syntaxTodo
+        }
     }
 }

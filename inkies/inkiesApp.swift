@@ -5,8 +5,28 @@
 //  Created by 石屿 on 2026/1/12.
 //
 
+import AppKit
 import SwiftData
 import SwiftUI
+
+extension Notification.Name {
+    static let inkiesAddItem = Notification.Name("inkies.AddItem")
+    static let inkiesSaveProject = Notification.Name("inkies.SaveProject")
+    static let inkiesFindInEditor = Notification.Name("inkies.FindInEditor")
+    static let inkiesFindAndReplaceInEditor = Notification.Name("inkies.FindAndReplaceInEditor")
+    static let inkiesGotoAnything = Notification.Name("inkies.GotoAnything")
+    static let inkiesNextIssue = Notification.Name("inkies.NextIssue")
+    static let inkiesShowWordCount = Notification.Name("inkies.ShowWordCount")
+    static let inkiesInsertSnippet = Notification.Name("inkies.InsertSnippet")
+    static let inkiesShowWhatsNew = Notification.Name("inkies.ShowWhatsNew")
+    static let inkiesToggleInspector = Notification.Name("inkies.ToggleInspector")
+    static let inkiesRestartStory = Notification.Name("inkies.RestartStory")
+    static let inkiesStepBackStory = Notification.Name("inkies.StepBackStory")
+    static let inkiesExportInk = Notification.Name("inkies.ExportInk")
+    static let inkiesExportJSON = Notification.Name("inkies.ExportJSON")
+    static let inkiesExportWeb = Notification.Name("inkies.ExportWeb")
+    static let inkiesCompilerConfigChanged = Notification.Name("inkies.CompilerConfigChanged")
+}
 
 @main
 struct inkiesApp: App {
@@ -14,18 +34,14 @@ struct inkiesApp: App {
         let schema = Schema([
             Item.self
         ])
-        
-        // Define explicit storage path: ~/Library/Application Support/inkies/
+
         let fileManager = FileManager.default
         let appSupportURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             .first!
         let storeFolderURL = appSupportURL.appendingPathComponent("inkies", isDirectory: true)
-
-        // Ensure the directory exists
         try? fileManager.createDirectory(at: storeFolderURL, withIntermediateDirectories: true)
 
         let storeURL = storeFolderURL.appendingPathComponent("inkies.sqlite")
-
         let modelConfiguration = ModelConfiguration(schema: schema, url: storeURL)
 
         do {
@@ -36,9 +52,8 @@ struct inkiesApp: App {
     }()
 
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.modelContext) private var modelContext // Add context for manual save if needed
-
-    @AppStorage("appTheme") private var appTheme: AppTheme = .light
+    @AppStorage("appTheme") private var appTheme: AppTheme = .system
+    @AppStorage("isTagsVisible") private var isTagsVisible = true
     @State private var updater = SparkleUpdater()
 
     var body: some Scene {
@@ -50,13 +65,9 @@ struct inkiesApp: App {
                 }
         }
         .modelContainer(inkiesApp.sharedModelContainer)
-        .onChange(of: scenePhase) { oldPhase, newPhase in
+        .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background || newPhase == .inactive {
-                do {
-                    // Note: We use the sharedModelContainer's mainContext specifically
-                    try inkiesApp.sharedModelContainer.mainContext.save()
-                } catch {
-                }
+                try? inkiesApp.sharedModelContainer.mainContext.save()
             }
         }
         .commands {
@@ -69,35 +80,43 @@ struct inkiesApp: App {
 
             CommandGroup(replacing: .newItem) {
                 Button(String(localized: "New Ink File")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("AddItem"), object: nil)
+                    NotificationCenter.default.post(name: .inkiesAddItem, object: nil)
                 }
                 .keyboardShortcut("n", modifiers: .command)
             }
 
             CommandGroup(replacing: .saveItem) {
                 Button(String(localized: "Save Project")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("SaveProject"), object: nil)
+                    NotificationCenter.default.post(name: .inkiesSaveProject, object: nil)
                 }
                 .keyboardShortcut("s", modifiers: .command)
 
                 Button(String(localized: "Close")) {
-                    if let window = NSApplication.shared.keyWindow {
-                        window.close()
-                    }
+                    NSApplication.shared.keyWindow?.close()
                 }
                 .keyboardShortcut("w", modifiers: .command)
             }
 
-            CommandGroup(after: .toolbar) {
-                Button(String(localized: "Search")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("SearchItems"), object: nil)
+            CommandGroup(after: .textEditing) {
+                Divider()
+                Button(String(localized: "Find in Story...")) {
+                    NotificationCenter.default.post(name: .inkiesFindInEditor, object: nil)
                 }
                 .keyboardShortcut("f", modifiers: .command)
 
-                Picker(String(localized: "Theme"), selection: $appTheme) {
+                Button(String(localized: "Find and Replace...")) {
+                    NotificationCenter.default.post(name: .inkiesFindAndReplaceInEditor, object: nil)
+                }
+                .keyboardShortcut("f", modifiers: [.command, .option])
+            }
+
+            CommandGroup(after: .toolbar) {
+                Button(String(localized: "Toggle Inspector")) {
+                    NotificationCenter.default.post(name: .inkiesToggleInspector, object: nil)
+                }
+                .keyboardShortcut("i", modifiers: [.command, .option])
+
+                Picker(String(localized: "Appearance"), selection: $appTheme) {
                     ForEach(AppTheme.allCases) { theme in
                         Text(theme.localizedName).tag(theme)
                     }
@@ -107,53 +126,57 @@ struct inkiesApp: App {
             CommandGroup(replacing: .importExport) {
                 Section {
                     Button(String(localized: "Export Ink (.ink)")) {
-                        NotificationCenter.default.post(
-                            name: Notification.Name("ExportInk"), object: nil)
+                        NotificationCenter.default.post(name: .inkiesExportInk, object: nil)
                     }
                     .keyboardShortcut("e", modifiers: .command)
 
                     Button(String(localized: "Export JSON (.json)")) {
-                        NotificationCenter.default.post(
-                            name: Notification.Name("ExportJSON"), object: nil)
+                        NotificationCenter.default.post(name: .inkiesExportJSON, object: nil)
                     }
                     .keyboardShortcut("j", modifiers: .command)
 
                     Button(String(localized: "Export Web (.html)")) {
-                        NotificationCenter.default.post(
-                            name: Notification.Name("ExportWeb"), object: nil)
+                        NotificationCenter.default.post(name: .inkiesExportWeb, object: nil)
                     }
-                    .keyboardShortcut("b", modifiers: .command)  // 'b' for Build/Browser
+                    .keyboardShortcut("b", modifiers: .command)
                 }
             }
 
-            // MARK: - Story Menu
             CommandMenu(String(localized: "Story")) {
                 Button(String(localized: "Go to anything...")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("GotoAnything"), object: nil)
+                    NotificationCenter.default.post(name: .inkiesGotoAnything, object: nil)
                 }
                 .keyboardShortcut("p", modifiers: .command)
 
                 Button(String(localized: "Next Issue")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("NextIssue"), object: nil)
+                    NotificationCenter.default.post(name: .inkiesNextIssue, object: nil)
                 }
                 .keyboardShortcut(".", modifiers: .command)
 
                 Divider()
 
-                Toggle(String(localized: "Tags visible"), isOn: .constant(true))
+                Button(String(localized: "Step Back")) {
+                    NotificationCenter.default.post(name: .inkiesStepBackStory, object: nil)
+                }
+                .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+
+                Button(String(localized: "Restart Story")) {
+                    NotificationCenter.default.post(name: .inkiesRestartStory, object: nil)
+                }
+                .keyboardShortcut("r", modifiers: .command)
+
+                Divider()
+
+                Toggle(String(localized: "Tags visible"), isOn: $isTagsVisible)
 
                 Divider()
 
                 Button(String(localized: "Word count and more")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("ShowWordCount"), object: nil)
+                    NotificationCenter.default.post(name: .inkiesShowWordCount, object: nil)
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
             }
 
-            // MARK: - Ink Menu
             CommandMenu("Ink") {
                 ForEach(InkSnippets.allCategories.indices, id: \.self) { index in
                     let category = InkSnippets.allCategories[index]
@@ -162,8 +185,9 @@ struct inkiesApp: App {
                             let snippet = category.snippets[snippetIndex]
                             Button(snippet.localizedName) {
                                 NotificationCenter.default.post(
-                                    name: Notification.Name("InsertSnippet"),
-                                    object: snippet.ink)
+                                    name: .inkiesInsertSnippet,
+                                    object: snippet.ink
+                                )
                             }
                         }
                     }
@@ -172,10 +196,14 @@ struct inkiesApp: App {
 
             CommandGroup(replacing: .help) {
                 Button(String(localized: "What's New in Inkies")) {
-                    NotificationCenter.default.post(
-                        name: Notification.Name("ShowWhatsNew"), object: nil)
+                    NotificationCenter.default.post(name: .inkiesShowWhatsNew, object: nil)
                 }
             }
+        }
+
+        Settings {
+            CompilerSettingsView()
+                .preferredColorScheme(appTheme.colorScheme)
         }
     }
 }
@@ -183,7 +211,6 @@ struct inkiesApp: App {
 extension inkiesApp {
     @MainActor
     private func handleIncomingURL(_ url: URL) {
-        // ... (rest of logic)
         let context = inkiesApp.sharedModelContainer.mainContext
 
         do {
@@ -193,10 +220,8 @@ extension inkiesApp {
             let filename = url.deletingPathExtension().lastPathComponent
             let content = try String(contentsOf: url, encoding: .utf8)
 
-            // Create new item
             let newItem = Item(timestamp: Date(), title: filename, content: content)
             context.insert(newItem)
-            // Try to force save
             try? context.save()
         } catch {
             print("Import error: \(error.localizedDescription)")

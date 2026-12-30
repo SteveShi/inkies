@@ -44,7 +44,7 @@ struct WhatsNewSheetView: View {
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
+                .inkiesGlassProminentButtonStyle()
                 .controlSize(.large)
             }
             .padding(20)
@@ -96,6 +96,32 @@ struct WhatsNewSheetView: View {
     }
 
     static let defaultItems: [WhatsNewItem] = [
+        WhatsNewItem(
+            version: "2.0.0",
+            title: "What's New in Inkies",
+            features: [
+                .init(
+                    imageSystemName: "sparkles",
+                    title: "Apple HIG & Liquid Glass Redesign",
+                    subtitle: "Collapsible sidebar, redesigned semantic toolbar, floating Liquid Glass controls, and a three-tab Inspector for Issues, Outline, and Variables."
+                ),
+                .init(
+                    imageSystemName: "bolt.fill",
+                    title: "In-Process ink-full.js Compiler",
+                    subtitle: "4x faster compilation with >130 MB smaller app size, plus optional local inklecate support in Settings (⌘,)."
+                ),
+                .init(
+                    imageSystemName: "circle.lefthalf.filled",
+                    title: "System, Light & Dark Themes",
+                    subtitle: "Instant appearance switching from the toolbar with WCAG AA+ readability across editor, syntax highlighting, and live preview."
+                ),
+                .init(
+                    imageSystemName: "text.badge.checkmark",
+                    title: "Full Ink 1.1+ & Inky Parity",
+                    subtitle: "Complete syntax highlighting, library INCLUDE support, EXTERNAL preview stubs, start-from-knot playback, and live tag toggling."
+                )
+            ]
+        ),
         WhatsNewItem(
             version: "1.1.4",
             title: "What's New in Inkies",

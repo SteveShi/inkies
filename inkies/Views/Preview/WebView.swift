@@ -1,141 +1,247 @@
 import SwiftUI
 import WebKit
-import Combine
 
-class WebViewActionHandler: ObservableObject {
-    var webView: WKWebView?
-    var isReady = false
-    
-    func restart() {
-        webView?.evaluateJavaScript("window.restartStory()")
-    }
-    
-    func undo() {
-        webView?.evaluateJavaScript("window.undoStory()")
-    }
-    
-    func update(json: String) {
-        let escaped = json.replacingOccurrences(of: "\\", with: "\\\\")
-                         .replacingOccurrences(of: "\"", with: "\\\"")
-                         .replacingOccurrences(of: "\n", with: "\\n")
-                         .replacingOccurrences(of: "\r", with: "")
-        webView?.evaluateJavaScript("window.updateStory(\"\(escaped)\")")
+struct InkVariableSnapshot: Identifiable, Equatable, Sendable {
+    var id: String { name }
+    let name: String
+    let value: String
+    let changed: Bool
+}
+
+struct InkRuntimeIssue: Identifiable, Equatable, Sendable {
+    let id = UUID()
+    let isError: Bool
+    let message: String
+
+    static func == (lhs: InkRuntimeIssue, rhs: InkRuntimeIssue) -> Bool {
+        lhs.isError == rhs.isError && lhs.message == rhs.message
     }
 }
 
-#if os(macOS)
+@Observable
+@MainActor
+final class WebViewActionHandler {
+    weak var webView: WKWebView?
+    var isReady = false
+    var canUndo = false
+    var choiceCount = 0
+    var currentStartPath = ""
+    var variables: [InkVariableSnapshot] = []
+    var runtimeIssues: [InkRuntimeIssue] = []
+    var statusNote: String?
+
+    private var previousVariables: [String: String] = [:]
+    private var pendingCommands: [() -> Void] = []
+
+    func markReady() {
+        isReady = true
+        let queued = pendingCommands
+        pendingCommands.removeAll()
+        for command in queued {
+            command()
+        }
+    }
+
+    func update(json: String, preserveProgress: Bool = true) {
+        runOrQueue { [weak self] in
+            guard let self, let encoded = Self.jsStringLiteral(json) else { return }
+            let preserve = preserveProgress ? "true" : "false"
+            self.webView?.evaluateJavaScript("window.updateStory(\(encoded), \(preserve))")
+        }
+    }
+
+    func showCompilerError(_ message: String) {
+        runOrQueue { [weak self] in
+            guard let self, let encoded = Self.jsStringLiteral(message) else { return }
+            self.webView?.evaluateJavaScript("window.showCompilerError(\(encoded))")
+        }
+    }
+
+    func showEmptyState(_ message: String = String(localized: "Start writing your Ink story.")) {
+        runOrQueue { [weak self] in
+            guard let self, let encoded = Self.jsStringLiteral(message) else { return }
+            self.webView?.evaluateJavaScript("window.showEmptyState(\(encoded))")
+        }
+    }
+
+    func restart() {
+        runOrQueue { [weak self] in
+            self?.webView?.evaluateJavaScript("window.restartStory()")
+        }
+    }
+
+    func undo() {
+        runOrQueue { [weak self] in
+            self?.webView?.evaluateJavaScript("window.undoStory()")
+        }
+    }
+
+    func jumpToPath(_ path: String) {
+        currentStartPath = path
+        runOrQueue { [weak self] in
+            guard let self, let encoded = Self.jsStringLiteral(path) else { return }
+            self.webView?.evaluateJavaScript("window.jumpToPath(\(encoded))")
+        }
+    }
+
+    func setTheme(_ colorScheme: ColorScheme) {
+        let mode = colorScheme == .dark ? "dark" : "light"
+        runOrQueue { [weak self] in
+            self?.webView?.evaluateJavaScript("window.setTheme(\"\(mode)\")")
+        }
+    }
+
+    func setTagsVisible(_ visible: Bool) {
+        let flag = visible ? "true" : "false"
+        runOrQueue { [weak self] in
+            self?.webView?.evaluateJavaScript("window.setTagsVisible(\(flag))")
+        }
+    }
+
+    func resetDocumentSession() {
+        previousVariables = [:]
+        variables = []
+        runtimeIssues = []
+        canUndo = false
+        choiceCount = 0
+        currentStartPath = ""
+        statusNote = nil
+    }
+
+    func applyBridgeState(_ body: [String: Any]) {
+        canUndo = (body["canUndo"] as? Bool) ?? false
+        choiceCount = (body["choiceCount"] as? Int) ?? 0
+        currentStartPath = (body["startPath"] as? String) ?? ""
+        statusNote = body["statusNote"] as? String
+
+        if let rawVars = body["variables"] as? [[String: Any]] {
+            var nextMap: [String: String] = [:]
+            var snapshots: [InkVariableSnapshot] = []
+            for item in rawVars {
+                guard let name = item["name"] as? String,
+                      let value = item["value"] as? String else { continue }
+                nextMap[name] = value
+                let changed = previousVariables[name] != nil && previousVariables[name] != value
+                snapshots.append(InkVariableSnapshot(name: name, value: value, changed: changed))
+            }
+            previousVariables = nextMap
+            variables = snapshots
+        }
+
+        if let rawIssues = body["runtimeIssues"] as? [[String: Any]] {
+            runtimeIssues = rawIssues.compactMap { dict in
+                guard let message = dict["message"] as? String else { return nil }
+                let isError = (dict["isError"] as? Bool) ?? true
+                return InkRuntimeIssue(isError: isError, message: message)
+            }
+        }
+    }
+
+    private func runOrQueue(_ block: @escaping () -> Void) {
+        if isReady, webView != nil {
+            block()
+        } else {
+            pendingCommands.append(block)
+        }
+    }
+
+    private static func jsStringLiteral(_ value: String) -> String? {
+        guard let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let arrayStr = String(data: data, encoding: .utf8),
+              arrayStr.count >= 2 else {
+            return nil
+        }
+        return String(arrayStr.dropFirst().dropLast())
+    }
+}
+
+private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
+    weak var delegate: WKScriptMessageHandler?
+
+    init(delegate: WKScriptMessageHandler) {
+        self.delegate = delegate
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        delegate?.userContentController(userContentController, didReceive: message)
+    }
+}
+
 struct WebView: NSViewRepresentable {
-    @Binding var content: String
-    @ObservedObject var actionHandler: WebViewActionHandler
+    var colorScheme: ColorScheme
+    var tagsVisible: Bool
+    var actionHandler: WebViewActionHandler
 
     func makeNSView(context: Context) -> WKWebView {
-        let webView = WKWebView()
+        let config = WKWebViewConfiguration()
+        config.preferences.setValue(true, forKey: "developerExtrasEnabled")
+        config.userContentController.add(
+            WeakScriptMessageHandler(delegate: context.coordinator),
+            name: "inkiesBridge"
+        )
+
+        let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
+        webView.setValue(false, forKey: "drawsBackground")
 
-        // Enable developer tools for Safari debugging
-        webView.configuration.preferences.setValue(true, forKey: "developerExtrasEnabled")
-
-        // Add message handler for communication
-        webView.configuration.userContentController.add(
-            context.coordinator, name: "inkiesBridge")
-        
         actionHandler.webView = webView
+        context.coordinator.lastColorScheme = colorScheme
+        context.coordinator.lastTagsVisible = tagsVisible
+
+        let shellHTML = generatePreviewShellHTML(colorScheme: colorScheme, tagsVisible: tagsVisible)
+        webView.loadHTMLString(shellHTML, baseURL: Bundle.main.bundleURL)
         return webView
     }
-
-    @AppStorage("appTheme") private var appTheme: AppTheme = .light
 
     func updateNSView(_ nsView: WKWebView, context: Context) {
-        if context.coordinator.lastContent != content {
-            let html = generateHTML(for: content, theme: appTheme)
-            nsView.loadHTMLString(html, baseURL: Bundle.main.bundleURL)
-            context.coordinator.lastContent = content
-        }
         actionHandler.webView = nsView
+
+        if context.coordinator.lastColorScheme != colorScheme {
+            context.coordinator.lastColorScheme = colorScheme
+            actionHandler.setTheme(colorScheme)
+        }
+        if context.coordinator.lastTagsVisible != tagsVisible {
+            context.coordinator.lastTagsVisible = tagsVisible
+            actionHandler.setTagsVisible(tagsVisible)
+        }
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+        Coordinator(actionHandler: actionHandler)
     }
 
     class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
-        var parent: WebView
-        var lastContent: String = ""
+        let actionHandler: WebViewActionHandler
+        var lastColorScheme: ColorScheme = .light
+        var lastTagsVisible: Bool = true
 
-        init(_ parent: WebView) {
-            self.parent = parent
+        init(actionHandler: WebViewActionHandler) {
+            self.actionHandler = actionHandler
         }
 
         func userContentController(
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
         ) {
-            if message.name == "inkiesBridge" {
-                if let body = message.body as? [String: Any],
-                    let action = body["action"] as? String
-                {
-                    if action == "ready" {
-                        parent.actionHandler.isReady = true
-                    }
+            guard message.name == "inkiesBridge",
+                  let body = message.body as? [String: Any],
+                  let action = body["action"] as? String else {
+                return
+            }
+
+            Task { @MainActor in
+                switch action {
+                case "ready":
+                    actionHandler.markReady()
+                case "stateChanged":
+                    actionHandler.applyBridgeState(body)
+                default:
+                    break
                 }
             }
         }
     }
 }
-#else
-struct WebView: UIViewRepresentable {
-    @Binding var content: String
-    @ObservedObject var actionHandler: WebViewActionHandler
-
-    func makeUIView(context: Context) -> WKWebView {
-        let webView = WKWebView()
-        webView.navigationDelegate = context.coordinator
-
-        // Add message handler for communication
-        webView.configuration.userContentController.add(
-            context.coordinator, name: "inkiesBridge")
-        
-        actionHandler.webView = webView
-        return webView
-    }
-
-    @AppStorage("appTheme") private var appTheme: AppTheme = .light
-
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        if context.coordinator.lastContent != content {
-            let html = generateHTML(for: content, theme: appTheme)
-            uiView.loadHTMLString(html, baseURL: Bundle.main.bundleURL)
-            context.coordinator.lastContent = content
-        }
-        actionHandler.webView = uiView
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
-
-    class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
-        var parent: WebView
-        var lastContent: String = ""
-
-        init(_ parent: WebView) {
-            self.parent = parent
-        }
-
-        func userContentController(
-            _ userContentController: WKUserContentController,
-            didReceive message: WKScriptMessage
-        ) {
-            if message.name == "inkiesBridge" {
-                if let body = message.body as? [String: Any],
-                    let action = body["action"] as? String
-                {
-                    if action == "ready" {
-                        parent.actionHandler.isReady = true
-                    }
-                }
-            }
-        }
-    }
-}
-#endif

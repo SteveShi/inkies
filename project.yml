@@ -35,22 +35,12 @@ targets:
       - path: inkies
         excludes:
           - "Resources/**"
-      - path: inkies/Resources/Compiler/inklecate
-        buildPhase:
-          copyFiles:
-            destination: executables
-            codeSignOnCopy: true
-      - path: inkies/Resources/Compiler/ink_compiler.dll
-        buildPhase:
-          copyFiles:
-            destination: resources
-            subpath: Compiler
-      - path: inkies/Resources/Compiler/ink-engine-runtime.dll
-        buildPhase:
-          copyFiles:
-            destination: resources
-            subpath: Compiler
       - path: inkies/Resources/Scripts/ink.min.js
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Scripts
+      - path: inkies/Resources/Scripts/ink-full.js
         buildPhase:
           copyFiles:
             destination: resources
@@ -74,7 +64,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: inkies/inkies.entitlements
         CODE_SIGN_STYLE: Automatic
         COMBINE_HIDPI_IMAGES: YES
-        CURRENT_PROJECT_VERSION: 110
+        CURRENT_PROJECT_VERSION: 200
         DEVELOPMENT_TEAM: W7A747LNTR
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
@@ -84,7 +74,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS:
           - $(inherited)
           - "@executable_path/../Frameworks"
-        MARKETING_VERSION: 1.1.0
+        MARKETING_VERSION: 2.0.0
         PRODUCT_BUNDLE_IDENTIFIER: listentotherain.inkies
         STRING_CATALOG_GENERATE_SYMBOLS: YES
         SWIFT_APPROACHABLE_CONCURRENCY: YES

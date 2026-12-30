@@ -66,6 +66,30 @@ struct InkSnippets {
                 name: "Ending indicator",
                 ink: "-> END\n"
             ),
+            InkSnippet(
+                name: "Tunnel call",
+                ink: "-> tunnelName ->\n"
+            ),
+            InkSnippet(
+                name: "Tunnel return",
+                ink: "->->\n"
+            ),
+            InkSnippet(
+                name: "Thread",
+                ink: "<- threadKnotName\n"
+            ),
+            InkSnippet(
+                name: "Tag",
+                ink: "# speaker: Narrator\n"
+            ),
+            InkSnippet(
+                name: "Include file",
+                ink: "INCLUDE another_file.ink\n"
+            ),
+            InkSnippet(
+                name: "External function",
+                ink: "EXTERNAL playSound(soundName)\n"
+            ),
         ]
     )
 
@@ -89,6 +113,10 @@ struct InkSnippets {
                 name: "Choice with mixed output",
                 ink: "* Try [it] this example!\n"
             ),
+            InkSnippet(
+                name: "Fallback choice",
+                ink: "* -> fallbackKnot\n"
+            ),
         ]
     )
 
@@ -99,6 +127,14 @@ struct InkSnippets {
             InkSnippet(
                 name: "Global variable",
                 ink: "VAR myNumber = 5\n"
+            ),
+            InkSnippet(
+                name: "Constant",
+                ink: "CONST MAX_HEALTH = 10\n"
+            ),
+            InkSnippet(
+                name: "List declaration",
+                ink: "LIST inventory = (torch), key, map\n"
             ),
             InkSnippet(
                 name: "Temporary variable",
@@ -139,7 +175,19 @@ struct InkSnippets {
                 name: "Condition",
                 ink:
                     "{yourVariable: This is written if yourVariable is true|Otherwise this is written}"
-            )
+            ),
+            InkSnippet(
+                name: "Cycle sequence",
+                ink: "{&first|second|third}"
+            ),
+            InkSnippet(
+                name: "Shuffle sequence",
+                ink: "{~heads|tails}"
+            ),
+            InkSnippet(
+                name: "Stopping sequence",
+                ink: "{first time|second time|every time after}"
+            ),
         ]
     )
 

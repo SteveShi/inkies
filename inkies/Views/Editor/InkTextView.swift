@@ -1,102 +1,188 @@
-import SwiftUI
 import AppKit
+import SwiftUI
+
+@Observable
+@MainActor
+final class EditorActionHandler {
+    weak var textView: NSTextView?
+    var cursorLine: Int = 1
+    var cursorColumn: Int = 1
+
+    func scrollToLine(_ line: Int) {
+        guard let textView else { return }
+        let targetLine = max(1, line)
+        let nsText = textView.string as NSString
+        var currentLine = 1
+        var index = 0
+
+        while currentLine < targetLine && index < nsText.length {
+            let lineRange = nsText.lineRange(for: NSRange(location: index, length: 0))
+            index = NSMaxRange(lineRange)
+            currentLine += 1
+        }
+
+        let clampedIndex = min(index, nsText.length)
+        let targetRange = nsText.lineRange(for: NSRange(location: clampedIndex, length: 0))
+
+        textView.window?.makeFirstResponder(textView)
+        textView.setSelectedRange(NSRange(location: targetRange.location, length: 0))
+        textView.scrollRangeToVisible(targetRange)
+        textView.showFindIndicator(for: targetRange)
+        updateCursorPosition(in: textView)
+    }
+
+    func insertSnippet(_ snippet: String) {
+        guard let textView else { return }
+        textView.window?.makeFirstResponder(textView)
+        let range = textView.selectedRange()
+        textView.insertText(snippet, replacementRange: range)
+    }
+
+    func showFindBar(replace: Bool = false) {
+        guard let textView else { return }
+        textView.window?.makeFirstResponder(textView)
+        let menuItem = NSMenuItem()
+        menuItem.tag = replace
+            ? Int(NSTextFinder.Action.showReplaceInterface.rawValue)
+            : Int(NSTextFinder.Action.showFindInterface.rawValue)
+        textView.performFindPanelAction(menuItem)
+    }
+
+    func updateCursorPosition(in textView: NSTextView) {
+        let nsText = textView.string as NSString
+        let location = min(textView.selectedRange().location, nsText.length)
+        var line = 1
+        var lastNewline = -1
+        for i in 0..<location {
+            if nsText.character(at: i) == 0x0A {
+                line += 1
+                lastNewline = i
+            }
+        }
+        let col = location - lastNewline
+        if cursorLine != line { cursorLine = line }
+        if cursorColumn != col { cursorColumn = col }
+    }
+}
 
 struct InkTextView: NSViewRepresentable {
     @Binding var text: String
-    @AppStorage("appTheme") private var appTheme: AppTheme = .light
+    var colorScheme: ColorScheme
     var issues: [InkIssue] = []
+    var actionHandler: EditorActionHandler
 
     func makeNSView(context: Context) -> NSScrollView {
-        let scrollView = NSScrollView()
+        let palette = EditorPalette.resolved(for: colorScheme)
+
+        let scrollView = NSTextView.scrollableTextView()
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
-        scrollView.autoresizingMask = [.width, .height]
-        
+        scrollView.drawsBackground = true
+        scrollView.backgroundColor = palette.editorBackground
+        scrollView.appearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)
+
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = true
 
-        let textView = NSTextView()
+        guard let textView = scrollView.documentView as? NSTextView else {
+            return scrollView
+        }
+
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
-        textView.textContainer?.containerSize = NSSize(
-            width: scrollView.contentSize.width, height: CGFloat.greatestFiniteMagnitude)
         textView.textContainer?.widthTracksTextView = true
-        
+        textView.textContainer?.containerSize = NSSize(
+            width: max(scrollView.contentSize.width, 320),
+            height: CGFloat.greatestFiniteMagnitude
+        )
+        textView.textContainerInset = NSSize(width: 14, height: 18)
+
         textView.allowsUndo = true
         textView.isRichText = false
         textView.importsGraphics = false
         textView.isEditable = true
         textView.isSelectable = true
-        
+        textView.usesFindBar = true
+        textView.isIncrementalSearchingEnabled = true
+
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticSpellingCorrectionEnabled = false
-        textView.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
+        textView.font = .monospacedSystemFont(ofSize: 13.5, weight: .regular)
 
-        // Background and coloring
-        textView.backgroundColor = appTheme == .dark
-            ? NSColor(red: 0.12, green: 0.12, blue: 0.12, alpha: 1.0) : .textBackgroundColor
-        textView.insertionPointColor = appTheme == .dark ? .white : .black
+        textView.drawsBackground = true
+        textView.backgroundColor = palette.editorBackground
+        textView.insertionPointColor = palette.insertionPoint
+        textView.textColor = palette.editorText
+        textView.typingAttributes = [
+            .font: NSFont.monospacedSystemFont(ofSize: 13.5, weight: .regular),
+            .foregroundColor: palette.editorText,
+        ]
 
-        scrollView.documentView = textView
         textView.delegate = context.coordinator
-        
+        actionHandler.textView = textView
+
         let ruler = LineNumberRulerView(scrollView: scrollView, orientation: .verticalRuler)
         ruler.clientView = textView
-        ruler.ruleThickness = 40
+        ruler.ruleThickness = 48
+        ruler.palette = palette
+        ruler.issues = issues
         scrollView.verticalRulerView = ruler
-        
-        // Initial text
-        let attributed = InkHighlighter.highlight(text, theme: appTheme)
+
+        let attributed = InkHighlighter.highlight(text, colorScheme: colorScheme)
         textView.textStorage?.setAttributedString(attributed)
-        
+        context.coordinator.lastColorScheme = colorScheme
+        context.coordinator.registerScrollObserver(for: scrollView, ruler: ruler)
+        actionHandler.updateCursorPosition(in: textView)
+
         return scrollView
     }
 
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         guard let textView = nsView.documentView as? NSTextView else { return }
+        context.coordinator.parent = self
+        actionHandler.textView = textView
+
+        let palette = EditorPalette.resolved(for: colorScheme)
+        let themeChanged = context.coordinator.lastColorScheme != colorScheme
 
         if textView.string != text {
-            // Only update if text is fundamentally different to avoid loop
             let selectedRange = textView.selectedRange()
-            
-            // We use shouldChangeText in formal updates to maintain undo if possible,
-            // but for external sync we just set it.
-            let attributed = InkHighlighter.highlight(text, theme: appTheme)
+            let attributed = InkHighlighter.highlight(text, colorScheme: colorScheme)
             textView.textStorage?.setAttributedString(attributed)
-            textView.setSelectedRange(selectedRange)
+            let safeLocation = min(selectedRange.location, (text as NSString).length)
+            textView.setSelectedRange(NSRange(location: safeLocation, length: 0))
+            actionHandler.updateCursorPosition(in: textView)
         }
 
-        // Update theme-based colors if changed
-        let targetBg = appTheme == .dark
-            ? NSColor(red: 0.12, green: 0.12, blue: 0.12, alpha: 1.0) : .textBackgroundColor
-        if textView.backgroundColor != targetBg {
-            textView.backgroundColor = targetBg
-            textView.insertionPointColor = appTheme == .dark ? .white : .black
-            
-            // Re-highlight on theme change without breaking undo character history
-            let highlighted = InkHighlighter.highlight(textView.string, theme: appTheme)
-            
-            textView.undoManager?.disableUndoRegistration()
-            let fullRange = NSRange(location: 0, length: textView.textStorage?.length ?? 0)
-            if fullRange.length > 0 {
-                textView.textStorage?.beginEditing()
-                textView.textStorage?.setAttributes([:], range: fullRange)
-                highlighted.enumerateAttributes(in: NSRange(location: 0, length: highlighted.length), options: []) { attrs, range, _ in
-                    if range.location + range.length <= (textView.textStorage?.length ?? 0) {
-                        textView.textStorage?.addAttributes(attrs, range: range)
-                    }
-                }
-                textView.textStorage?.endEditing()
-            }
-            textView.undoManager?.enableUndoRegistration()
+        if themeChanged {
+            context.coordinator.lastColorScheme = colorScheme
+            nsView.appearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)
+            nsView.backgroundColor = palette.editorBackground
+            textView.backgroundColor = palette.editorBackground
+            textView.insertionPointColor = palette.insertionPoint
+            textView.textColor = palette.editorText
+            textView.typingAttributes = [
+                .font: NSFont.monospacedSystemFont(ofSize: 13.5, weight: .regular),
+                .foregroundColor: palette.editorText,
+            ]
+
+            let highlighted = InkHighlighter.highlight(textView.string, colorScheme: colorScheme)
+            context.coordinator.applyAttributes(from: highlighted, to: textView)
         }
-        
-        // Update ruler issues
+
         if let ruler = nsView.verticalRulerView as? LineNumberRulerView {
+            var needsRedraw = false
+            if ruler.palette.isDark != palette.isDark {
+                ruler.palette = palette
+                needsRedraw = true
+            }
             if ruler.issues != issues {
                 ruler.issues = issues
+                needsRedraw = true
+            }
+            if needsRedraw {
                 ruler.needsDisplay = true
             }
         }
@@ -108,40 +194,64 @@ struct InkTextView: NSViewRepresentable {
 
     class Coordinator: NSObject, NSTextViewDelegate {
         var parent: InkTextView
-        var isUpdatingFromWithin = false
+        var lastColorScheme: ColorScheme = .light
         private var highlightWorkItem: DispatchWorkItem?
+        nonisolated(unsafe) private var scrollObserver: NSObjectProtocol?
 
         init(_ parent: InkTextView) {
             self.parent = parent
         }
 
+        deinit {
+            if let scrollObserver {
+                NotificationCenter.default.removeObserver(scrollObserver)
+            }
+        }
+
+        func registerScrollObserver(for scrollView: NSScrollView, ruler: LineNumberRulerView) {
+            scrollView.contentView.postsBoundsChangedNotifications = true
+            scrollObserver = NotificationCenter.default.addObserver(
+                forName: NSView.boundsDidChangeNotification,
+                object: scrollView.contentView,
+                queue: .main
+            ) { [weak ruler] _ in
+                Task { @MainActor in
+                    ruler?.needsDisplay = true
+                }
+            }
+        }
+
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
             let newText = textView.string
-
-            isUpdatingFromWithin = true
             parent.text = newText
-            isUpdatingFromWithin = false
+            parent.actionHandler.updateCursorPosition(in: textView)
 
-            // 性能修复:对高亮做 150ms 防抖,避免每次按键都全文枚举属性导致大文档卡顿。
+            if let ruler = textView.enclosingScrollView?.verticalRulerView {
+                ruler.needsDisplay = true
+            }
+
             highlightWorkItem?.cancel()
-            let theme = parent.appTheme
+            let scheme = parent.colorScheme
             let workItem = DispatchWorkItem { [weak self, weak textView] in
-                guard let self = self, let textView = textView else { return }
-                // textView.string 在主线程读取,确保读到最新文本
+                guard let self, let textView else { return }
                 let current = textView.string
-                let highlighted = InkHighlighter.highlight(current, theme: theme)
+                let highlighted = InkHighlighter.highlight(current, colorScheme: scheme)
                 self.applyAttributes(from: highlighted, to: textView)
             }
             highlightWorkItem = workItem
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: workItem)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: workItem)
         }
 
-        /// 仅复制属性,不触碰字符,避免破坏 undo 历史与插入点位置。
-        private func applyAttributes(from highlighted: NSAttributedString, to textView: NSTextView) {
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            parent.actionHandler.updateCursorPosition(in: textView)
+        }
+
+        /// Re-applies syntax attributes without mutating characters so undo stack and caret stay intact.
+        func applyAttributes(from highlighted: NSAttributedString, to textView: NSTextView) {
             guard let storage = textView.textStorage else { return }
             let storageLength = storage.length
-            // 字符数若不一致(用户在防抖期间继续输入),放弃这次高亮,等下一次防抖触发
             guard highlighted.length == storageLength, storageLength > 0 else { return }
 
             textView.undoManager?.disableUndoRegistration()
