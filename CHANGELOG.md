@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.2] - 2026-12-30
+
+### Fixed
+- **Inspector Header Alignment**: Fixed the Issues / Outline / Variables segmented picker vertically centering in the middle of the right Inspector when tabs display an empty state; the segmented control now stays pinned to the top while empty states fill and center within the remaining area.
+
+---
+
+### Chinese
+### 修复
+- **右侧检查器顶部对齐修复**：修复检查器在空态时顶部「问题 / 大纲 / 变量」分段控制器被垂直居中到栏位中间的问题，现已固定在顶部并由内容区与空态视图自然撑满剩余空间。
+
 ## [2.0.1] - 2026-12-30
 
 ### Fixed

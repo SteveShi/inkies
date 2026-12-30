@@ -43,29 +43,34 @@ struct InkInspectorView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
 
             Divider()
 
-            switch selectedTab {
-            case .issues:
-                IssuesListTab(
-                    issues: issues,
-                    runtimeIssues: runtimeIssues,
-                    onSelectLine: onSelectLine
-                )
-            case .outline:
-                OutlineListTab(
-                    outline: outline,
-                    activeStartPath: activeStartPath,
-                    onSelectLine: onSelectLine,
-                    onPlayFromPath: onPlayFromPath
-                )
-            case .variables:
-                VariablesListTab(variables: variables)
+            Group {
+                switch selectedTab {
+                case .issues:
+                    IssuesListTab(
+                        issues: issues,
+                        runtimeIssues: runtimeIssues,
+                        onSelectLine: onSelectLine
+                    )
+                case .outline:
+                    OutlineListTab(
+                        outline: outline,
+                        activeStartPath: activeStartPath,
+                        onSelectLine: onSelectLine,
+                        onPlayFromPath: onPlayFromPath
+                    )
+                case .variables:
+                    VariablesListTab(variables: variables)
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
 
@@ -81,6 +86,7 @@ private struct IssuesListTab: View {
                 systemImage: "checkmark.circle",
                 description: Text(String(localized: "Your Ink script compiled cleanly."))
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List {
                 if !runtimeIssues.isEmpty {
@@ -167,6 +173,7 @@ private struct OutlineListTab: View {
                 systemImage: "list.bullet.indent",
                 description: Text(String(localized: "Add knots (=== name ===), stitches (= name), or functions to navigate quickly."))
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List(outline) { item in
                 HStack(spacing: 8) {
@@ -238,6 +245,7 @@ private struct VariablesListTab: View {
                 systemImage: "slider.horizontal.3",
                 description: Text(String(localized: "Global VAR and LIST values will appear here live while playing your story."))
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List(variables) { variable in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
