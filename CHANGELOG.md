@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-30
+
+### Fixed
+- **System Appearance Live Sync**: Replaced `.preferredColorScheme(nil)` with a unified `AppAppearanceController` driving `NSApplication.shared.appearance`, observing `effectiveAppearance` via KVO and `AppleInterfaceThemeChangedNotification` so switching macOS between Light and Dark mode refreshes the titlebar, sidebar, editor, line-number ruler, syntax highlighting, and preview WebView together without stale surfaces.
+
+### Changed
+- **Redesigned Multi-Tab Settings (`⌘,`)**: Upgraded Settings into a native Apple HIG two-tab window (**General** and **Compiler**), featuring macOS-style mini-window appearance cards (`Match System`, `Light Mode`, `Dark Mode`), live compilation & tag visibility toggles, and a refined card layout for built-in `ink-full.js` vs local `inklecate` configuration.
+- **Cleaner Main Toolbar**: Moved appearance switching from the top-right toolbar into Settings (while keeping the View → Appearance menu shortcut).
+
+---
+
+### Chinese
+### 修复
+- **跟随系统外观动态切换同步**：新增 `AppAppearanceController` 统一驱动 `NSApplication.shared.appearance`，并结合 `effectiveAppearance` KVO 与 `AppleInterfaceThemeChangedNotification` 实时同步，彻底修复 macOS 在亮色与暗色之间切换时标题栏、侧边栏、编辑器、行号标尺、语法高亮与预览 WebView 刷新不完全的问题。
+
+### 变更
+- **重构原生多标签设置界面（`⌘,`）**：升级为符合 Apple HIG 的双页签设置窗口（**通用** / **编译器**），新增仿 macOS 系统设置的迷你三栏窗口外观卡片（跟随系统 / 明亮模式 / 暗黑模式）、实时编译与标签显示开关，以及更清晰的编译引擎与本机 `inklecate` 卡片排版。
+- **精简主窗口右上角工具栏**：将主题切换移入设置界面（保留菜单栏「显示 → 外观」入口），使右上角工具栏更清爽聚焦。
+
 ## [2.0.0] - 2026-12-30
 
 ### Added

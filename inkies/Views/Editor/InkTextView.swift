@@ -170,6 +170,8 @@ struct InkTextView: NSViewRepresentable {
 
             let highlighted = InkHighlighter.highlight(textView.string, colorScheme: colorScheme)
             context.coordinator.applyAttributes(from: highlighted, to: textView)
+            textView.needsDisplay = true
+            nsView.needsDisplay = true
         }
 
         if let ruler = nsView.verticalRulerView as? LineNumberRulerView {

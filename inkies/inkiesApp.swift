@@ -52,14 +52,14 @@ struct inkiesApp: App {
     }()
 
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("appTheme") private var appTheme: AppTheme = .system
     @AppStorage("isTagsVisible") private var isTagsVisible = true
+    @State private var appearanceController = AppAppearanceController()
     @State private var updater = SparkleUpdater()
 
     var body: some Scene {
         WindowGroup(id: "main") {
             ContentView()
-                .preferredColorScheme(appTheme.colorScheme)
+                .environment(appearanceController)
                 .onOpenURL { url in
                     handleIncomingURL(url)
                 }
@@ -116,7 +116,7 @@ struct inkiesApp: App {
                 }
                 .keyboardShortcut("i", modifiers: [.command, .option])
 
-                Picker(String(localized: "Appearance"), selection: $appTheme) {
+                Picker(String(localized: "Appearance"), selection: $appearanceController.theme) {
                     ForEach(AppTheme.allCases) { theme in
                         Text(theme.localizedName).tag(theme)
                     }
@@ -202,8 +202,8 @@ struct inkiesApp: App {
         }
 
         Settings {
-            CompilerSettingsView()
-                .preferredColorScheme(appTheme.colorScheme)
+            SettingsView()
+                .environment(appearanceController)
         }
     }
 }

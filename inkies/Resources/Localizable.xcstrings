@@ -131,6 +131,22 @@
         }
       }
     },
+    "Automatically compile and update the story preview as you type.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically compile and update the story preview as you type."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入剧本时自动在后台编译并同步更新右侧故事预览。"
+          }
+        }
+      }
+    },
     "Basic Choice": {
       "extractionState": "stale",
       "localizations": {
@@ -160,6 +176,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "块注释"
+          }
+        }
+      }
+    },
+    "Built-in Compiler (ink-full.js)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in Compiler (ink-full.js)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内置编译器 (ink-full.js)"
           }
         }
       }
@@ -245,6 +277,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "选项"
+          }
+        }
+      }
+    },
+    "Choose how Inkies looks across the editor, syntax highlighting, and interactive story preview.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how Inkies looks across the editor, syntax highlighting, and interactive story preview."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择 Inkies 在编辑器、语法高亮与交互式故事预览中的整体外观。"
           }
         }
       }
@@ -344,6 +392,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "注释"
+          }
+        }
+      }
+    },
+    "Compilation Engine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation Engine"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编译引擎"
           }
         }
       }
@@ -460,6 +524,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "通过 JavaScriptCore 进程内直接编译（inkjs 2.4.1，inkVersion 21），零外部依赖且响应更快。"
+          }
+        }
+      }
+    },
+    "Compiles in-process via JavaScriptCore (inkjs 2.4.1, inkVersion 21) with zero external dependencies and instant turnaround.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiles in-process via JavaScriptCore (inkjs 2.4.1, inkVersion 21) with zero external dependencies and instant turnaround."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 JavaScriptCore 进程内编译（inkjs 2.4.1，inkVersion 21），零外部依赖且响应极快。"
           }
         }
       }
@@ -581,6 +661,22 @@
         }
       }
     },
+    "Delegates compilation to a local C# inklecate binary for byte-identical Unity / Unreal pipeline parity.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delegates compilation to a local C# inklecate binary for byte-identical Unity / Unreal pipeline parity."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调用本机安装的 C# inklecate 二进制编译，与 Unity / Unreal 管线保持字节级一致。"
+          }
+        }
+      }
+    },
     "Delete": {
       "localizations": {
         "zh-Hans": {
@@ -624,6 +720,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭自动渲染"
+          }
+        }
+      }
+    },
+    "Display # metadata tags alongside story paragraphs and choices.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display # metadata tags alongside story paragraphs and choices."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在故事段落与选项旁显示 # 元数据标签。"
           }
         }
       }
@@ -681,6 +793,22 @@
         }
       }
     },
+    "Editor & Preview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor & Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑与预览"
+          }
+        }
+      }
+    },
     "Enable Auto Render": {
       "localizations": {
         "zh-Hans": {
@@ -708,6 +836,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "输入要监视的变量名"
+          }
+        }
+      }
+    },
+    "Executable Path": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executable Path"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可执行文件路径"
           }
         }
       }
@@ -1073,6 +1217,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "汇合点"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通用"
           }
         }
       }
@@ -1452,6 +1612,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "实时"
+          }
+        }
+      }
+    },
+    "Live Compilation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Compilation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时编译预览"
           }
         }
       }
@@ -2069,6 +2245,22 @@
         }
       }
     },
+    "Recommended": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推荐"
+          }
+        }
+      }
+    },
     "Refined 3-Column Layout": {
       "localizations": {
         "zh-Hans": {
@@ -2313,6 +2505,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开设置..."
+          }
+        }
+      }
+    },
+    "Show Ink Tags in Preview": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Ink Tags in Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在预览中显示 Ink 标签"
           }
         }
       }

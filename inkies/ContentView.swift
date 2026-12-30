@@ -4,11 +4,10 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(AppAppearanceController.self) private var appearanceController
     @Environment(\.openSettings) private var openSettings
     @Query(sort: \Item.timestamp, order: .reverse) private var items: [Item]
 
-    @AppStorage("appTheme") private var appTheme: AppTheme = .system
     @AppStorage("isAutoRenderEnabled") private var isAutoRenderEnabled = true
     @AppStorage("isTagsVisible") private var isTagsVisible = true
     @AppStorage("lastSeenWhatsNewVersion") private var lastSeenVersion = ""
@@ -53,7 +52,7 @@ struct ContentView: View {
     @State private var compilationTask: Task<Void, Never>?
 
     private var effectiveColorScheme: ColorScheme {
-        appTheme.resolvedColorScheme(system: systemColorScheme)
+        appearanceController.resolvedColorScheme
     }
 
     private var filteredItems: [Item] {
@@ -363,19 +362,6 @@ struct ContentView: View {
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
-            Menu {
-                Picker(String(localized: "Appearance"), selection: $appTheme) {
-                    ForEach(AppTheme.allCases) { theme in
-                        Label(theme.localizedName, systemImage: theme.symbolName)
-                            .tag(theme)
-                    }
-                }
-                .pickerStyle(.inline)
-            } label: {
-                Label(appTheme.localizedName, systemImage: appTheme.symbolName)
-            }
-            .help(String(localized: "Switch Light, Dark, or System Appearance"))
-
             Menu {
                 Button(String(localized: "Export Ink (.ink)")) {
                     if let item = selection { prepareExportInk(item) }
@@ -887,5 +873,6 @@ private struct ContentPresentationBindings: ViewModifier {
 
 #Preview {
     ContentView()
+        .environment(AppAppearanceController())
         .modelContainer(for: Item.self, inMemory: true)
 }
