@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.3] - 2027-01-02
+
+### Fixed
+- **Editor & Preview Bottom Bar Clearance**: Replaced overlapping `.overlay` floating bars with non-overlapping `VStack` containers matching each canvas background so editor lines and story choices no longer sit behind the `Live` / issue counter / `Ln, Col` or `Start` / `# Tags` capsules. Also added `scroll-padding-bottom` to the preview and exported web CSS for comfortable end-of-story scroll clearance.
+- **Initial Editor Caret Position**: Reset selection to the start of the document (`Ln 1, Col 1`) when opening a story in `InkTextView` instead of landing at the end of the file.
+
+### Changed
+- **Documentation & Screenshots**: Added desensitized v2.0.x Light/Dark workspace, Go to Anything, and Settings screenshots to `docs/screenshots/`, and updated `README.md`, `README.zh-CN.md`, and `CONTRIBUTING.md` to reflect the current app.
+
+---
+
+### Chinese
+### 修复
+- **编辑器与预览区底部浮动栏遮挡修复**：将 `EditorStatusBar` 与 `PreviewControlBar` 从 `.overlay` 叠层改为与各自画布同色的 `VStack` 无叠层布局，避免正文与剧情选项穿到 `Live` / 问题计数 / 行列号及 `Start` / `# Tags` 胶囊下方；同时为预览与导出网页补充 `scroll-padding-bottom`，滚动到底部留白更舒适。
+- **打开文档初始光标位置修复**：在 `InkTextView` 载入高亮文本后将光标重置为文首（`Ln 1, Col 1`），避免默认落在文件末尾。
+
+### 变更
+- **文档与截图更新**：新增脱敏后的亮色/暗色工作区、快速跳转及设置界面实机截图（`docs/screenshots/`），并同步更新 `README.md`、`README.zh-CN.md` 与 `CONTRIBUTING.md`。
+
 ## [2.0.2] - 2026-12-30
 
 ### Fixed

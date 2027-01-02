@@ -132,6 +132,7 @@ struct InkTextView: NSViewRepresentable {
 
         let attributed = InkHighlighter.highlight(text, colorScheme: colorScheme)
         textView.textStorage?.setAttributedString(attributed)
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
         context.coordinator.lastColorScheme = colorScheme
         context.coordinator.registerScrollObserver(for: scrollView, ruler: ruler)
         actionHandler.updateCursorPosition(in: textView)

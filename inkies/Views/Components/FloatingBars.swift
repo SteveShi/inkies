@@ -78,6 +78,7 @@ struct EditorStatusBar: View {
                     .inkiesGlassCapsule()
             }
             .padding(.horizontal, 12)
+            .padding(.top, 8)
             .padding(.bottom, 10)
         }
     }
@@ -178,6 +179,7 @@ struct PreviewControlBar: View {
                 }
             }
             .padding(.horizontal, 12)
+            .padding(.top, 8)
             .padding(.bottom, 10)
         }
     }

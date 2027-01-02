@@ -58,6 +58,10 @@ private func sharedPreviewCSS() -> String {
 
     * { box-sizing: border-box; }
 
+    html {
+        scroll-padding-bottom: 36px;
+    }
+
     body {
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
         font-size: 15.5px;
@@ -73,7 +77,7 @@ private func sharedPreviewCSS() -> String {
     #outer-container {
         max-width: 660px;
         margin: 0 auto;
-        padding: 36px 28px 120px 28px;
+        padding: 36px 28px 48px 28px;
     }
 
     #runtime-banner {

@@ -309,15 +309,15 @@ struct ContentView: View {
             : Color(red: 0.980, green: 0.976, blue: 0.965)
 
         if selection != nil {
-            WebView(
-                colorScheme: effectiveColorScheme,
-                tagsVisible: isTagsVisible,
-                actionHandler: webViewHandler
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .layoutPriority(1)
-            .background(previewBg)
-            .overlay(alignment: .bottom) {
+            VStack(spacing: 0) {
+                WebView(
+                    colorScheme: effectiveColorScheme,
+                    tagsVisible: isTagsVisible,
+                    actionHandler: webViewHandler
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .layoutPriority(1)
+
                 PreviewControlBar(
                     isTagsVisible: $isTagsVisible,
                     currentStartPath: webViewHandler.currentStartPath,
@@ -328,6 +328,7 @@ struct ContentView: View {
                     }
                 )
             }
+            .background(previewBg)
         } else {
             ContentUnavailableView(
                 String(localized: "Story Preview"),
@@ -669,14 +670,29 @@ private struct EditorSurfaceView: View {
     let onOpenCompilerSettings: () -> Void
 
     var body: some View {
-        InkTextView(
-            text: $item.content,
-            colorScheme: colorScheme,
-            issues: issues,
-            actionHandler: editorHandler
-        )
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .layoutPriority(1)
+        VStack(spacing: 0) {
+            InkTextView(
+                text: $item.content,
+                colorScheme: colorScheme,
+                issues: issues,
+                actionHandler: editorHandler
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .layoutPriority(1)
+
+            EditorStatusBar(
+                isAutoRenderEnabled: $isAutoRenderEnabled,
+                isCompiling: isCompiling,
+                errorCount: errorCount,
+                warningCount: warningCount,
+                todoCount: todoCount,
+                cursorLine: editorHandler.cursorLine,
+                cursorColumn: editorHandler.cursorColumn,
+                onCompileNow: onCompileNow,
+                onOpenIssues: onOpenIssues
+            )
+        }
+        .background(Color(nsColor: EditorPalette.resolved(for: colorScheme).editorBackground))
         .navigationTitle(item.title.isEmpty ? String(localized: "Untitled") : item.title)
         .overlay(alignment: .top) {
             if let externalBackendError {
@@ -697,19 +713,6 @@ private struct EditorSurfaceView: View {
                 .inkiesGlassCard(cornerRadius: 12)
                 .padding(12)
             }
-        }
-        .overlay(alignment: .bottom) {
-            EditorStatusBar(
-                isAutoRenderEnabled: $isAutoRenderEnabled,
-                isCompiling: isCompiling,
-                errorCount: errorCount,
-                warningCount: warningCount,
-                todoCount: todoCount,
-                cursorLine: editorHandler.cursorLine,
-                cursorColumn: editorHandler.cursorColumn,
-                onCompileNow: onCompileNow,
-                onOpenIssues: onOpenIssues
-            )
         }
     }
 }
