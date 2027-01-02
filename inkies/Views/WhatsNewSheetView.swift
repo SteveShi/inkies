@@ -97,6 +97,32 @@ struct WhatsNewSheetView: View {
 
     static let defaultItems: [WhatsNewItem] = [
         WhatsNewItem(
+            version: "2.1.0",
+            title: "What's New in Inkies",
+            features: [
+                .init(
+                    imageSystemName: "archivebox.fill",
+                    title: "Library Export & Smart Import",
+                    subtitle: "Export your entire library as a plain .ink folder, a compressed .inkiesbackup archive, or an encrypted .inkiesvault file with conflict-safe Smart Merge."
+                ),
+                .init(
+                    imageSystemName: "lock.shield.fill",
+                    title: "AES-256-GCM End-to-End Encryption",
+                    subtitle: "Protect exported vaults, automatic backups, and synced story files with PBKDF2-SHA256 + AES-256-GCM and optional macOS Keychain storage."
+                ),
+                .init(
+                    imageSystemName: "clock.arrow.circlepath",
+                    title: "Automatic Backups & Restore",
+                    subtitle: "Deduplicated snapshots on quit or schedule with configurable retention and a two-pane browser to restore individual stories or the full library."
+                ),
+                .init(
+                    imageSystemName: "arrow.triangle.2.circlepath.circle.fill",
+                    title: "Folder-Based Per-Document Sync",
+                    subtitle: "Sync stories atomically across Macs using iCloud Drive, Dropbox, Syncthing, or NAS folders—all configured in one unified Library tab in Settings (⌘,)."
+                )
+            ]
+        ),
+        WhatsNewItem(
             version: "2.0.0",
             title: "What's New in Inkies",
             features: [

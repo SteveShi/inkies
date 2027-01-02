@@ -3,6 +3,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppAppearanceController.self) private var appearanceController
+    @Environment(LibraryBackupManager.self) private var backupManager
+    @Environment(FolderSyncEngine.self) private var syncEngine
 
     var body: some View {
         TabView {
@@ -15,8 +17,15 @@ struct SettingsView: View {
                 .tabItem {
                     Label(String(localized: "Compiler"), systemImage: "cpu")
                 }
+
+            LibrarySettingsTab()
+                .environment(backupManager)
+                .environment(syncEngine)
+                .tabItem {
+                    Label(String(localized: "Library"), systemImage: "archivebox")
+                }
         }
-        .frame(width: 560)
+        .frame(width: 580)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

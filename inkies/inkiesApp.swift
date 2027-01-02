@@ -25,6 +25,10 @@ extension Notification.Name {
     static let inkiesExportInk = Notification.Name("inkies.ExportInk")
     static let inkiesExportJSON = Notification.Name("inkies.ExportJSON")
     static let inkiesExportWeb = Notification.Name("inkies.ExportWeb")
+    static let inkiesExportLibrary = Notification.Name("inkies.ExportLibrary")
+    static let inkiesImportLibrary = Notification.Name("inkies.ImportLibrary")
+    static let inkiesBackupNow = Notification.Name("inkies.BackupNow")
+    static let inkiesSyncNow = Notification.Name("inkies.SyncNow")
     static let inkiesCompilerConfigChanged = Notification.Name("inkies.CompilerConfigChanged")
 }
 
@@ -32,7 +36,8 @@ extension Notification.Name {
 struct inkiesApp: App {
     static var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self
+            Item.self,
+            DeletedDocumentTombstone.self,
         ])
 
         let fileManager = FileManager.default
@@ -54,12 +59,16 @@ struct inkiesApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("isTagsVisible") private var isTagsVisible = true
     @State private var appearanceController = AppAppearanceController()
+    @State private var backupManager = LibraryBackupManager()
+    @State private var folderSyncEngine = FolderSyncEngine()
     @State private var updater = SparkleUpdater()
 
     var body: some Scene {
         WindowGroup(id: "main") {
             ContentView()
                 .environment(appearanceController)
+                .environment(backupManager)
+                .environment(folderSyncEngine)
                 .onOpenURL { url in
                     handleIncomingURL(url)
                 }
@@ -67,7 +76,10 @@ struct inkiesApp: App {
         .modelContainer(inkiesApp.sharedModelContainer)
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background || newPhase == .inactive {
-                try? inkiesApp.sharedModelContainer.mainContext.save()
+                let context = inkiesApp.sharedModelContainer.mainContext
+                try? context.save()
+                _ = try? backupManager.performBackup(context: context, force: false, reason: .quit)
+                folderSyncEngine.triggerSyncIfEnabled(context: context)
             }
         }
         .commands {
@@ -140,6 +152,33 @@ struct inkiesApp: App {
                     }
                     .keyboardShortcut("b", modifiers: .command)
                 }
+
+                Divider()
+
+                Section {
+                    Button(String(localized: "Export Library...")) {
+                        NotificationCenter.default.post(name: .inkiesExportLibrary, object: nil)
+                    }
+                    .keyboardShortcut("e", modifiers: [.command, .shift])
+
+                    Button(String(localized: "Import into Library...")) {
+                        NotificationCenter.default.post(name: .inkiesImportLibrary, object: nil)
+                    }
+                    .keyboardShortcut("i", modifiers: [.command, .shift])
+                }
+
+                Divider()
+
+                Section {
+                    Button(String(localized: "Back Up Library Now")) {
+                        NotificationCenter.default.post(name: .inkiesBackupNow, object: nil)
+                    }
+
+                    Button(String(localized: "Sync Library Now")) {
+                        NotificationCenter.default.post(name: .inkiesSyncNow, object: nil)
+                    }
+                    .disabled(!folderSyncEngine.isEnabled)
+                }
             }
 
             CommandMenu(String(localized: "Story")) {
@@ -204,6 +243,9 @@ struct inkiesApp: App {
         Settings {
             SettingsView()
                 .environment(appearanceController)
+                .environment(backupManager)
+                .environment(folderSyncEngine)
+                .modelContainer(inkiesApp.sharedModelContainer)
         }
     }
 }
@@ -211,6 +253,12 @@ struct inkiesApp: App {
 extension inkiesApp {
     @MainActor
     private func handleIncomingURL(_ url: URL) {
+        let ext = url.pathExtension.lowercased()
+        if ext == "inkiesbackup" || ext == "inkiesvault" {
+            NotificationCenter.default.post(name: .inkiesImportLibrary, object: url)
+            return
+        }
+
         let context = inkiesApp.sharedModelContainer.mainContext
 
         do {
@@ -223,6 +271,7 @@ extension inkiesApp {
             let newItem = Item(timestamp: Date(), title: filename, content: content)
             context.insert(newItem)
             try? context.save()
+            folderSyncEngine.scheduleLocalChangeSync()
         } catch {
             print("Import error: \(error.localizedDescription)")
         }

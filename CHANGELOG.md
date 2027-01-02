@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2027-01-02
+
+### Added
+- **Library Export & Import (`.ink` Folder, `.inkiesbackup`, `.inkiesvault`)**: Export the entire story library either as an open plain-text `.ink` folder (with `manifest.json` for Git and `INCLUDE` workflows), a compressed single-file `.inkiesbackup` archive, or an encrypted `.inkiesvault` file. Supports Smart Merge (preserving local edits with conflict copies and `INCLUDE` reference notices), Import as Copies, and Replace All (with an automatic pre-replace safety backup).
+- **Zero-Dependency AES-256-GCM Encryption**: End-to-end encryption for `.inkiesvault` exports, automatic backups, and synced story files using `CryptoKit` AES-256-GCM (with AAD-authenticated headers) and `PBKDF2-HMAC-SHA256` (600,000 iterations), plus optional macOS Keychain passphrase storage.
+- **Automatic Rolling Local Backups & Time-Machine Restore**: Deduplicated local snapshots on quit and on hourly/daily schedules with configurable retention (`10 / 20 / 50`), custom backup directory support via Security-Scoped Bookmarks, and a two-pane Restore sheet for single-story copy restore or full-library rollback.
+- **Folder-Based Per-Document Atomic Sync**: Multi-Mac bidirectional sync over any synced folder (iCloud Drive, Dropbox, Syncthing, or mounted NAS) using per-story atomic files, tombstone delete propagation, iCloud Drive `.icloud` placeholder download awareness, and deterministic three-way conflict resolution with preserved conflict copies.
+- **Unified Library Settings Tab & Quick Entry Points**: Consolidated Export/Import, Automatic Backups, Encryption, and Folder Sync into a single macOS HIG **Library** tab in Settings (`⌘,`), paired with File menu shortcuts (`⇧⌘E` / `⇧⌘I`), toolbar Export menu integration, and a compact sidebar sync status footer when sync is enabled.
+
+---
+
+### Chinese
+### 新增
+- **文档库导出与导入（明文 `.ink` 文件夹 / `.inkiesbackup` / `.inkiesvault`）**：支持将整个文档库导出为开放可读的 `.ink` 文件夹（附带 `manifest.json`，便于 Git 管理与 `INCLUDE` 协作）、单文件压缩归档 `.inkiesbackup` 或加密归档 `.inkiesvault`；导入支持智能合并（保留本地修改、生成冲突副本并提示 `INCLUDE` 引用）、作为副本导入及全量替换（替换前强制自动生成安全备份）。
+- **零依赖 AES-256-GCM 端到端加密**：基于原生 `CryptoKit` AES-256-GCM（Header 绑定 AAD 防篡改）与 `PBKDF2-HMAC-SHA256`（600,000 次迭代），覆盖 `.inkiesvault` 导出、自动加密备份与加密文件夹同步，支持将口令可选保存至 macOS 钥匙串。
+- **自动滚动本地备份与时光机恢复**：退出应用及按小时/按天自动执行基于内容哈希去重的本地快照，支持自定义备份目录、`10 / 20 / 50` 份滚动保留，以及双栏备份恢复弹窗（支持单篇恢复为副本或整库回滚）。
+- **文件夹单文档原子同步**：支持通过 iCloud 云盘、Dropbox、Syncthing 或 NAS 挂载目录实现多台 Mac 双向同步；每篇故事独立原子写入避免 SQLite 损库，支持删除墓碑同步、iCloud `.icloud` 占位文件按需下载检测及确定性冲突收敛（自动保留冲突副本不丢字）。
+- **统一「文档库」设置页签与快捷入口**：将导出/导入、加密、自动备份与文件夹同步集中收口在设置（`⌘,`）的单个「文档库」选项卡内，同步补齐菜单栏快捷键（`⇧⌘E` / `⇧⌘I`）、工具栏导出菜单分区及开启同步时的侧边栏状态底栏。
+
 ## [2.0.3] - 2027-01-02
 
 ### Fixed

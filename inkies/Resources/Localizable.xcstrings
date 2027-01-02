@@ -1,12 +1,108 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "\"%@\" is referenced by INCLUDE statements, but the conflicting copy was imported as \"%@\". Update the INCLUDE statements if needed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\" is referenced by INCLUDE statements, but the conflicting copy was imported as \"%@\". Update the INCLUDE statements if needed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” 被其他剧本的 INCLUDE 引用，冲突副本已导入为 “%2$@”，如需生效请更新对应 INCLUDE 语句。"
+          }
+        }
+      }
+    },
     "%@: %lld\n%@: %lld\n%@: %lld\n%@: %lld": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "new",
             "value": "%1$@: %2$lld\n%3$@: %4$lld\n%5$@: %6$lld\n%7$@: %8$lld"
+          }
+        }
+      }
+    },
+    "%lld Backups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Backups"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留最近 %lld 份"
+          }
+        }
+      }
+    },
+    "%lld Conflicts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Conflicts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个冲突"
+          }
+        }
+      }
+    },
+    "%lld stories": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld stories"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 篇故事"
+          }
+        }
+      }
+    },
+    "%lld stories in library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld stories in library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文档库中共有 %lld 篇故事"
+          }
+        }
+      }
+    },
+    "%lld stories will be included in this export.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld stories will be included in this export."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次导出将包含 %lld 篇故事。"
           }
         }
       }
@@ -37,6 +133,70 @@
         }
       }
     },
+    "A local safety backup will be created automatically before replacing your current library.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A local safety backup will be created automatically before replacing your current library."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换当前文档库前，系统将自动创建一份本地安全备份。"
+          }
+        }
+      }
+    },
+    "A passphrase is required to open this encrypted file.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A passphrase is required to open this encrypted file."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开此加密文件需要输入口令。"
+          }
+        }
+      }
+    },
+    "AES-256-GCM End-to-End Encryption": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AES-256-GCM End-to-End Encryption"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AES-256-GCM 端到端加密"
+          }
+        }
+      }
+    },
+    "AES-256-GCM encrypted single file protected by a passphrase.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AES-256-GCM encrypted single file protected by a passphrase."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用口令加密的 AES-256-GCM 单文件加密库。"
+          }
+        }
+      }
+    },
     "Add Item": {
       "localizations": {
         "zh-Hans": {
@@ -53,6 +213,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加监视表达式"
+          }
+        }
+      }
+    },
+    "Add every imported document as a new document.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add every imported document as a new document."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将导入的全部故事作为新文档追加到文档库中。"
           }
         }
       }
@@ -79,6 +255,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加监视表达式..."
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已新增"
           }
         }
       }
@@ -115,6 +307,38 @@
         }
       }
     },
+    "Archive Summary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive Summary"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归档摘要"
+          }
+        }
+      }
+    },
+    "Auto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
+          }
+        }
+      }
+    },
     "Auto-Detect": {
       "localizations": {
         "en": {
@@ -131,6 +355,70 @@
         }
       }
     },
+    "Automatic Backups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic Backups"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动备份"
+          }
+        }
+      }
+    },
+    "Automatic Backups & Restore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic Backups & Restore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动滚动备份与时光机恢复"
+          }
+        }
+      }
+    },
+    "Automatic Local Backups": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic Local Backups"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动本地备份"
+          }
+        }
+      }
+    },
+    "Automatic and manual backups will be encrypted with AES-256-GCM using this passphrase.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic and manual backups will be encrypted with AES-256-GCM using this passphrase."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动与手动备份都将使用此口令进行 AES-256-GCM 加密。"
+          }
+        }
+      }
+    },
     "Automatically compile and update the story preview as you type.": {
       "localizations": {
         "en": {
@@ -143,6 +431,134 @@
           "stringUnit": {
             "state": "translated",
             "value": "输入剧本时自动在后台编译并同步更新右侧故事预览。"
+          }
+        }
+      }
+    },
+    "Back Up Library Now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back Up Library Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即备份文档库"
+          }
+        }
+      }
+    },
+    "Back Up Now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back Up Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即备份"
+          }
+        }
+      }
+    },
+    "Backup Archive (.inkiesbackup)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Archive (.inkiesbackup)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文档库归档（.inkiesbackup）"
+          }
+        }
+      }
+    },
+    "Backup Complete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Complete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份完成"
+          }
+        }
+      }
+    },
+    "Backup Encryption Passphrase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Encryption Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份加密口令"
+          }
+        }
+      }
+    },
+    "Backup Failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份失败"
+          }
+        }
+      }
+    },
+    "Backup Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份目录"
+          }
+        }
+      }
+    },
+    "Backups & Restore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backups & Restore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份与恢复"
           }
         }
       }
@@ -222,6 +638,22 @@
         }
       }
     },
+    "Change Passphrase...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Passphrase..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改口令..."
+          }
+        }
+      }
+    },
     "Characters": {
       "localizations": {
         "zh-Hans": {
@@ -277,6 +709,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "选项"
+          }
+        }
+      }
+    },
+    "Choose Backup Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Backup Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择备份目录"
+          }
+        }
+      }
+    },
+    "Choose Export Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Export Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择导出目录"
+          }
+        }
+      }
+    },
+    "Choose Sync Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Sync Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择同步目录"
+          }
+        }
+      }
+    },
+    "Choose a folder inside iCloud Drive, Dropbox, Syncthing, or another synced drive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a folder inside iCloud Drive, Dropbox, Syncthing, or another synced drive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择位于 iCloud 云盘、Dropbox、Syncthing 或其他同步盘内的文件夹。"
+          }
+        }
+      }
+    },
+    "Choose a snapshot on the left to inspect or restore stories.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a snapshot on the left to inspect or restore stories."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在左侧选择一份快照以预览或恢复故事。"
           }
         }
       }
@@ -345,6 +857,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "清理了调试日志开销、冗余内存分配及未启用的选项。"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
           }
         }
       }
@@ -571,6 +1099,54 @@
         }
       }
     },
+    "Confirm Passphrase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认口令"
+          }
+        }
+      }
+    },
+    "Conflict Copies Created": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflict Copies Created"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保留冲突副本"
+          }
+        }
+      }
+    },
+    "Conflict on %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflict on %@ %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冲突副本 %1$@ %2$@"
+          }
+        }
+      }
+    },
     "Constant": {
       "localizations": {
         "en": {
@@ -635,6 +1211,22 @@
         }
       }
     },
+    "Current Story": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Story"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前故事"
+          }
+        }
+      }
+    },
     "Cycle sequence": {
       "localizations": {
         "en": {
@@ -651,12 +1243,44 @@
         }
       }
     },
+    "Daily": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天"
+          }
+        }
+      }
+    },
     "Dark Mode": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "暗黑模式"
+          }
+        }
+      }
+    },
+    "Deduplicated snapshots on quit or schedule with configurable retention and a two-pane browser to restore individual stories or the full library.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deduplicated snapshots on quit or schedule with configurable retention and a two-pane browser to restore individual stories or the full library."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出与定时自动去重快照，支持自定义保留份数，并通过双栏视图按单篇或整库回滚恢复。"
           }
         }
       }
@@ -683,6 +1307,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除"
+          }
+        }
+      }
+    },
+    "Delete Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除备份"
           }
         }
       }
@@ -720,6 +1360,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭自动渲染"
+          }
+        }
+      }
+    },
+    "Disable Sync Encryption?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable Sync Encryption?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭同步加密？"
           }
         }
       }
@@ -793,6 +1449,54 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Downloading %lld files...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %lld files..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载 %lld 个文件..."
+          }
+        }
+      }
+    },
+    "Each story syncs as its own file instead of syncing the SQLite database directly. Forgotten encryption passphrases cannot be recovered.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each story syncs as its own file instead of syncing the SQLite database directly. Forgotten encryption passphrases cannot be recovered."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每篇故事以独立原子文件同步，不直接同步 SQLite 数据库。加密口令遗忘后无法找回。"
+          }
+        }
+      }
+    },
     "Editor & Preview": {
       "localizations": {
         "en": {
@@ -819,6 +1523,166 @@
         }
       }
     },
+    "Enable Folder Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Folder Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用文件夹同步"
+          }
+        }
+      }
+    },
+    "Encrypt & Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypt & Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密并同步"
+          }
+        }
+      }
+    },
+    "Encrypt Backups (AES-256)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypt Backups (AES-256)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密备份（AES-256）"
+          }
+        }
+      }
+    },
+    "Encrypt Synced Files (AES-256)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypt Synced Files (AES-256)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密同步文件（AES-256）"
+          }
+        }
+      }
+    },
+    "Encrypted Snapshot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted Snapshot"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加密快照"
+          }
+        }
+      }
+    },
+    "Encrypted Vault": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted Vault"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密文档库"
+          }
+        }
+      }
+    },
+    "Encrypted Vault (.inkiesvault)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted Vault (.inkiesvault)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密文档库（.inkiesvault）"
+          }
+        }
+      }
+    },
+    "Encrypted with AES-256-GCM and PBKDF2-SHA256. Passphrases cannot be recovered if forgotten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encrypted with AES-256-GCM and PBKDF2-SHA256. Passphrases cannot be recovered if forgotten."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采用 AES-256-GCM 与 PBKDF2-SHA256 加密。口令遗忘后无法找回。"
+          }
+        }
+      }
+    },
+    "Encryption": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encryption"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加密设置"
+          }
+        }
+      }
+    },
+    "End-to-end encrypt story files before your cloud drive uploads them.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End-to-end encrypt story files before your cloud drive uploads them."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在网盘上传前对每篇故事文件进行端到端加密。"
+          }
+        }
+      }
+    },
     "Ending indicator": {
       "extractionState": "stale",
       "localizations": {
@@ -826,6 +1690,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "结束标记"
+          }
+        }
+      }
+    },
+    "Enter the passphrase for this encrypted sync folder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the passphrase for this encrypted sync folder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入此加密同步目录的口令。"
+          }
+        }
+      }
+    },
+    "Enter the passphrase to inspect and restore stories from this backup.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the passphrase to inspect and restore stories from this backup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入口令以查看并恢复此备份中的故事。"
+          }
+        }
+      }
+    },
+    "Enter the passphrase used when this vault was exported.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the passphrase used when this vault was exported."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入导出此加密库时设置的口令。"
           }
         }
       }
@@ -872,12 +1784,60 @@
         }
       }
     },
+    "Export & Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export & Import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出与导入"
+          }
+        }
+      }
+    },
     "Export Failed": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "导出失败"
+          }
+        }
+      }
+    },
+    "Export Format": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Format"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出格式"
+          }
+        }
+      }
+    },
+    "Export Here": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Here"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出到此处"
           }
         }
       }
@@ -898,6 +1858,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出编译文件 (.json)"
+          }
+        }
+      }
+    },
+    "Export Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出文档库"
+          }
+        }
+      }
+    },
+    "Export Library Archive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Library Archive"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出文档库归档"
+          }
+        }
+      }
+    },
+    "Export Library...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Library..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出文档库..."
           }
         }
       }
@@ -929,6 +1937,22 @@
         }
       }
     },
+    "Export Story or Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Story or Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出故事或文档库"
+          }
+        }
+      }
+    },
     "Export Success": {
       "extractionState": "stale",
       "localizations": {
@@ -946,6 +1970,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出网页 (.html)"
+          }
+        }
+      }
+    },
+    "Export your entire library as a plain .ink folder, a compressed .inkiesbackup archive, or an encrypted .inkiesvault file with conflict-safe Smart Merge.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export your entire library as a plain .ink folder, a compressed .inkiesbackup archive, or an encrypted .inkiesvault file with conflict-safe Smart Merge."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持将整个文档库导出为明文 .ink 文件夹、压缩归档 .inkiesbackup 或加密库 .inkiesvault，并内置不丢数据的智能合并导入。"
           }
         }
       }
@@ -1003,6 +2043,54 @@
         }
       }
     },
+    "Failed to assemble the encrypted payload.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to assemble the encrypted payload."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "组装加密数据帧失败。"
+          }
+        }
+      }
+    },
+    "Failed to compress or decompress the library archive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to compress or decompress the library archive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩或解压文档库归档失败。"
+          }
+        }
+      }
+    },
+    "Failed to derive an encryption key from the passphrase.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to derive an encryption key from the passphrase."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从口令派生加密密钥失败。"
+          }
+        }
+      }
+    },
     "Fallback choice": {
       "localizations": {
         "en": {
@@ -1015,6 +2103,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "兜底选项 (Fallback)"
+          }
+        }
+      }
+    },
+    "File operation failed: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File operation failed: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件操作失败：%@"
           }
         }
       }
@@ -1141,6 +2245,54 @@
         }
       }
     },
+    "Folder Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹同步"
+          }
+        }
+      }
+    },
+    "Folder Sync On": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder Sync On"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹同步已开启"
+          }
+        }
+      }
+    },
+    "Folder-Based Per-Document Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder-Based Per-Document Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹单文档原子同步"
+          }
+        }
+      }
+    },
     "Follow System": {
       "extractionState": "stale",
       "localizations": {
@@ -1148,6 +2300,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "Forgotten passphrases cannot be recovered. Keep a copy in your password manager.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgotten passphrases cannot be recovered. Keep a copy in your password manager."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令遗忘后无法找回，请妥善保存在密码管理器中。"
+          }
+        }
+      }
+    },
+    "Frequency": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备份频率"
           }
         }
       }
@@ -1327,6 +2511,198 @@
         }
       }
     },
+    "Hourly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hourly"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小时"
+          }
+        }
+      }
+    },
+    "INCLUDE Notices": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INCLUDE Notices"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "INCLUDE 引用提醒"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入"
+          }
+        }
+      }
+    },
+    "Import Failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入失败"
+          }
+        }
+      }
+    },
+    "Import Mode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Mode"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入方式"
+          }
+        }
+      }
+    },
+    "Import Summary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Summary"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入摘要"
+          }
+        }
+      }
+    },
+    "Import as Copies": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import as Copies"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "作为副本导入"
+          }
+        }
+      }
+    },
+    "Import completed successfully.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import completed successfully."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入成功完成。"
+          }
+        }
+      }
+    },
+    "Import into Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import into Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入到文档库"
+          }
+        }
+      }
+    },
+    "Import into Library...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import into Library..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入到文档库..."
+          }
+        }
+      }
+    },
+    "Import...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入..."
+          }
+        }
+      }
+    },
+    "Imported": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入副本"
+          }
+        }
+      }
+    },
     "In-Process ink-full.js Compiler": {
       "localizations": {
         "en": {
@@ -1450,6 +2826,22 @@
         }
       }
     },
+    "Keep Latest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Latest"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留份数"
+          }
+        }
+      }
+    },
     "Knot (main section)": {
       "extractionState": "stale",
       "localizations": {
@@ -1467,6 +2859,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "结"
+          }
+        }
+      }
+    },
+    "Last: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次：%@"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文档库"
+          }
+        }
+      }
+    },
+    "Library Export & Smart Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library Export & Smart Import"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文档库导出与智能导入"
           }
         }
       }
@@ -1739,6 +3179,22 @@
         }
       }
     },
+    "Manual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动"
+          }
+        }
+      }
+    },
     "Match System": {
       "localizations": {
         "en": {
@@ -1751,6 +3207,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统"
+          }
+        }
+      }
+    },
+    "Match documents by ID, skipping unchanged ones and keeping local edits.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match documents by ID, skipping unchanged ones and keeping local edits."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按文档 ID 匹配，跳过未变更内容，冲突时保留本地并生成副本。"
           }
         }
       }
@@ -1893,6 +3365,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一个问题"
+          }
+        }
+      }
+    },
+    "No Backups Yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Backups Yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无备份"
           }
         }
       }
@@ -2068,6 +3556,22 @@
         }
       }
     },
+    "Not backed up yet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not backed up yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未备份"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "zh-Hans": {
@@ -2078,12 +3582,76 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
+        }
+      }
+    },
     "Official Inky Specification": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "官方 Inky 渲染规范全量对齐"
+          }
+        }
+      }
+    },
+    "On Quit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Quit"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出时"
+          }
+        }
+      }
+    },
+    "On Quit Only": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Quit Only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅退出时"
+          }
+        }
+      }
+    },
+    "Other Device": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他设备"
           }
         }
       }
@@ -2100,6 +3668,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "大纲"
+          }
+        }
+      }
+    },
+    "Passphrase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令"
+          }
+        }
+      }
+    },
+    "Passphrase Required": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrase Required"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要设置口令"
+          }
+        }
+      }
+    },
+    "Passphrase Saved in Keychain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrase Saved in Keychain"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令已保存至钥匙串"
+          }
+        }
+      }
+    },
+    "Passphrase cannot be empty.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrase cannot be empty."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令不能为空。"
+          }
+        }
+      }
+    },
+    "Passphrases do not match.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passphrases do not match."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两次输入的口令不一致。"
           }
         }
       }
@@ -2143,6 +3791,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "性能提升"
+          }
+        }
+      }
+    },
+    "Plain .ink Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain .ink Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明文 .ink 文件夹"
+          }
+        }
+      }
+    },
+    "Plain .ink Folder (%lld files)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain .ink Folder (%lld files)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明文 .ink 文件夹（%lld 个文件）"
           }
         }
       }
@@ -2208,6 +3888,70 @@
         }
       }
     },
+    "Protect backup snapshots with a passphrase stored in macOS Keychain.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect backup snapshots with a passphrase stored in macOS Keychain."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用保存在 macOS 钥匙串中的口令加密备份快照。"
+          }
+        }
+      }
+    },
+    "Protect exported vaults, automatic backups, and synced story files with PBKDF2-SHA256 + AES-256-GCM and optional macOS Keychain storage.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect exported vaults, automatic backups, and synced story files with PBKDF2-SHA256 + AES-256-GCM and optional macOS Keychain storage."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 PBKDF2-SHA256 与 AES-256-GCM 保护加密导出、自动备份与同步文件，并可选将口令安全保存在 macOS 钥匙串中。"
+          }
+        }
+      }
+    },
+    "Readable .ink files plus manifest.json for Git and INCLUDE workflows.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readable .ink files plus manifest.json for Git and INCLUDE workflows."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出可读的 .ink 文件与 manifest.json，便于 Git 管理与 INCLUDE 协作。"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已就绪"
+          }
+        }
+      }
+    },
     "Ready (%@)": {
       "localizations": {
         "en": {
@@ -2241,6 +3985,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "实时验证 Ink 语法，并提供直观的错误和警告标记。"
+          }
+        }
+      }
+    },
+    "Recent Sync Conflicts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent Sync Conflicts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近同步冲突"
           }
         }
       }
@@ -2281,6 +4041,22 @@
         }
       }
     },
+    "Refresh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新"
+          }
+        }
+      }
+    },
     "Refresh Preview": {
       "localizations": {
         "zh-Hans": {
@@ -2307,6 +4083,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "重命名文档"
+          }
+        }
+      }
+    },
+    "Replace All": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全量替换"
+          }
+        }
+      }
+    },
+    "Replace the entire library after creating a safety backup.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace the entire library after creating a safety backup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动生成安全备份后，用导入内容替换整个文档库。"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置"
           }
         }
       }
@@ -2373,6 +4197,134 @@
         }
       }
     },
+    "Restore & Manage...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore & Manage..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复与管理..."
+          }
+        }
+      }
+    },
+    "Restore Copy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Copy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复为副本"
+          }
+        }
+      }
+    },
+    "Restore Entire Library...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Entire Library..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复整个文档库..."
+          }
+        }
+      }
+    },
+    "Restore Entire Library?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Entire Library?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认恢复整个文档库？"
+          }
+        }
+      }
+    },
+    "Restore Library": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复文档库"
+          }
+        }
+      }
+    },
+    "Restored": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复"
+          }
+        }
+      }
+    },
+    "Restored \"%@\".": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored \"%@\"."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复“%@”。"
+          }
+        }
+      }
+    },
+    "Restored %lld stories.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored %lld stories."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复 %lld 篇故事。"
+          }
+        }
+      }
+    },
     "Resume live compilation": {
       "localizations": {
         "en": {
@@ -2415,6 +4367,70 @@
         }
       }
     },
+    "Reveal Backup Folder in Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal Backup Folder in Finder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示备份目录"
+          }
+        }
+      }
+    },
+    "Reveal Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开目录"
+          }
+        }
+      }
+    },
+    "Reveal Sync Folder in Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal Sync Folder in Finder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示同步目录"
+          }
+        }
+      }
+    },
+    "Reveal in Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reveal in Finder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示"
+          }
+        }
+      }
+    },
     "Runtime": {
       "localizations": {
         "en": {
@@ -2431,6 +4447,54 @@
         }
       }
     },
+    "Safety": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全快照"
+          }
+        }
+      }
+    },
+    "Save & Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save & Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存并同步"
+          }
+        }
+      }
+    },
+    "Save Passphrase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存口令"
+          }
+        }
+      }
+    },
     "Save Project": {
       "localizations": {
         "zh-Hans": {
@@ -2441,12 +4505,124 @@
         }
       }
     },
+    "Save deduplicated snapshots on quit and on schedule whenever stories change.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save deduplicated snapshots on quit and on schedule whenever stories change."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在退出应用或定时检查时，对有变更的文档库自动去重快照。"
+          }
+        }
+      }
+    },
+    "Save passphrase in macOS Keychain": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save passphrase in macOS Keychain"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将口令保存到 macOS 钥匙串"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存"
+          }
+        }
+      }
+    },
+    "Saved a snapshot to %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved a snapshot to %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将快照保存到 %@。"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "搜索"
+          }
+        }
+      }
+    },
+    "Select": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择"
+          }
+        }
+      }
+    },
+    "Select Library Export or .ink Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Library Export or .ink Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择文档库归档或 .ink 文件夹"
+          }
+        }
+      }
+    },
+    "Select a Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a Backup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一份备份"
           }
         }
       }
@@ -2489,6 +4665,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择 inklecate 可执行文件"
+          }
+        }
+      }
+    },
+    "Set Passphrase...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set Passphrase..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置口令..."
           }
         }
       }
@@ -2600,6 +4792,22 @@
         }
       }
     },
+    "Single compressed file that is easy to copy or archive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Single compressed file that is easy to copy or archive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单个压缩归档文件，便于拷贝与长期保存。"
+          }
+        }
+      }
+    },
     "Single-line comment": {
       "extractionState": "stale",
       "localizations": {
@@ -2607,6 +4815,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "单行注释"
+          }
+        }
+      }
+    },
+    "Skipped Unchanged": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped Unchanged"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过未变更"
+          }
+        }
+      }
+    },
+    "Smart Merge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Merge"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能合并"
+          }
+        }
+      }
+    },
+    "Source Type": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source Type"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源类型"
           }
         }
       }
@@ -2769,6 +5025,22 @@
         }
       }
     },
+    "Stories Found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stories Found"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现故事数"
+          }
+        }
+      }
+    },
     "Story": {
       "localizations": {
         "zh-Hans": {
@@ -2826,6 +5098,22 @@
         }
       }
     },
+    "Supports plain .ink folders, .inkiesbackup archives, and AES-256 encrypted .inkiesvault files.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports plain .ink folders, .inkiesbackup archives, and AES-256 encrypted .inkiesvault files."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持明文 .ink 文件夹、.inkiesbackup 归档及 AES-256 加密 .inkiesvault 文件。"
+          }
+        }
+      }
+    },
     "Swindlestones (Inky Example)": {
       "extractionState": "stale",
       "localizations": {
@@ -2864,6 +5152,22 @@
         }
       }
     },
+    "Switch to Plain Files": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Plain Files"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换为明文文件"
+          }
+        }
+      }
+    },
     "Symbols in Current Document": {
       "localizations": {
         "en": {
@@ -2876,6 +5180,230 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前文档符号"
+          }
+        }
+      }
+    },
+    "Sync Encryption Passphrase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Encryption Passphrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步加密口令"
+          }
+        }
+      }
+    },
+    "Sync Error": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Error"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步错误"
+          }
+        }
+      }
+    },
+    "Sync Failed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步失败"
+          }
+        }
+      }
+    },
+    "Sync Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步目录"
+          }
+        }
+      }
+    },
+    "Sync Issue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Issue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步异常"
+          }
+        }
+      }
+    },
+    "Sync Library Now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Library Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即同步文档库"
+          }
+        }
+      }
+    },
+    "Sync Now": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即同步"
+          }
+        }
+      }
+    },
+    "Sync conflicts detected. Open Library settings to review.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync conflicts detected. Open Library settings to review."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到同步冲突，请打开文档库设置查看。"
+          }
+        }
+      }
+    },
+    "Sync each story as an atomic file via iCloud Drive, Dropbox, Syncthing, or NAS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync each story as an atomic file via iCloud Drive, Dropbox, Syncthing, or NAS."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 iCloud 云盘、Dropbox、Syncthing 或 NAS 以单文档原子文件同步。"
+          }
+        }
+      }
+    },
+    "Sync stories atomically across Macs using iCloud Drive, Dropbox, Syncthing, or NAS folders—all configured in one unified Library tab in Settings (⌘,).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync stories atomically across Macs using iCloud Drive, Dropbox, Syncthing, or NAS folders—all configured in one unified Library tab in Settings (⌘,)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 iCloud 云盘、Dropbox、Syncthing 或 NAS 文件夹以单篇原子文件跨 Mac 同步，全部集中在设置（⌘,）的「文档库」选项卡统一管理。"
+          }
+        }
+      }
+    },
+    "Synced %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已同步 %@"
+          }
+        }
+      }
+    },
+    "Synced files in your folder will be end-to-end encrypted with AES-256-GCM. Use the same passphrase on your other Macs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced files in your folder will be end-to-end encrypted with AES-256-GCM. Use the same passphrase on your other Macs."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目录中的同步文件将使用 AES-256-GCM 端到端加密，在其他 Mac 上请使用相同口令。"
+          }
+        }
+      }
+    },
+    "Synced files in your folder will be rewritten as unencrypted .inkdoc files.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced files in your folder will be rewritten as unencrypted .inkdoc files."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步目录中的文件将被改写为未加密的 .inkdoc 文件。"
+          }
+        }
+      }
+    },
+    "Syncing...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在同步..."
           }
         }
       }
@@ -3022,12 +5550,108 @@
         }
       }
     },
+    "The passphrase is incorrect or the file has been corrupted.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The passphrase is incorrect or the file has been corrupted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口令不正确或文件已损坏。"
+          }
+        }
+      }
+    },
+    "The selected file is not a valid Inkies library export.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected file is not a valid Inkies library export."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选文件不是有效的 Inkies 文档库导出文件。"
+          }
+        }
+      }
+    },
+    "The sync folder is unavailable. Please choose it again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sync folder is unavailable. Please choose it again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步目录不可用，请重新选择。"
+          }
+        }
+      }
+    },
     "Theme": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "主题"
+          }
+        }
+      }
+    },
+    "There are no documents to export.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no documents to export."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前文档库为空，没有可导出的故事。"
+          }
+        }
+      }
+    },
+    "This export uses an unsupported format version (%lld).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This export uses an unsupported format version (%lld)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此导出文件使用了不受支持的格式版本（%lld）。"
+          }
+        }
+      }
+    },
+    "This folder already contains encrypted Inkies stories. Enter the passphrase used on your other device.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This folder already contains encrypted Inkies stories. Enter the passphrase used on your other device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该目录中已有加密的 Inkies 故事，请输入你在其他设备上设置的口令。"
           }
         }
       }
@@ -3149,6 +5773,102 @@
         }
       }
     },
+    "Unlock": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁"
+          }
+        }
+      }
+    },
+    "Unlock & Sync": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock & Sync"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁并同步"
+          }
+        }
+      }
+    },
+    "Unlock Archive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Archive"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁归档"
+          }
+        }
+      }
+    },
+    "Unlock Encrypted Sync Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Encrypted Sync Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁加密同步目录"
+          }
+        }
+      }
+    },
+    "Unlock Sync Folder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Sync Folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁同步目录"
+          }
+        }
+      }
+    },
+    "Unlock Sync...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Sync..."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁同步..."
+          }
+        }
+      }
+    },
     "Untitled": {
       "localizations": {
         "zh-Hans": {
@@ -3171,6 +5891,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用"
+          }
+        }
+      }
+    },
+    "Use Back Up Now to create your first snapshot.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Back Up Now to create your first snapshot."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点击“立即备份”创建你的第一份快照。"
           }
         }
       }
@@ -3313,6 +6049,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前 Ink 剧本编译无错误和警告。"
+          }
+        }
+      }
+    },
+    "Your current library will be backed up automatically before restoring this snapshot.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your current library will be backed up automatically before restoring this snapshot."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复此快照前，系统会自动备份当前文档库。"
           }
         }
       }

@@ -5,6 +5,8 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppAppearanceController.self) private var appearanceController
+    @Environment(LibraryBackupManager.self) private var backupManager
+    @Environment(FolderSyncEngine.self) private var syncEngine
     @Environment(\.openSettings) private var openSettings
     @Query(sort: \Item.timestamp, order: .reverse) private var items: [Item]
 
@@ -28,12 +30,18 @@ struct ContentView: View {
     @State private var inspectorTab: InspectorTab = .issues
     @State private var nextIssueCursor = 0
 
-    // Export
+    // Export & Library
     @State private var showingExport = false
     @State private var exportType: UTType = .ink
     @State private var exportDocument: InkExportDocument?
     @State private var showingExportError = false
     @State private var exportErrorMessage = ""
+    @State private var showingLibraryExport = false
+    @State private var libraryImportInspection: LibraryImportInspection?
+    @State private var showingLibraryNotice = false
+    @State private var libraryNoticeTitle = ""
+    @State private var libraryNoticeMessage = ""
+    @State private var metadataSaveTask: Task<Void, Never>?
 
     // Stats
     @State private var showingWordCount = false
@@ -145,7 +153,7 @@ struct ContentView: View {
     private var notificationBindings: ContentNotificationBindings {
         ContentNotificationBindings(
             onAddItem: addItem,
-            onSaveProject: { try? modelContext.save() },
+            onSaveProject: saveActiveProject,
             onFindInEditor: { editorHandler.showFindBar(replace: false) },
             onFindAndReplace: { editorHandler.showFindBar(replace: true) },
             onGotoAnything: { showingGoToAnything = true },
@@ -170,6 +178,10 @@ struct ContentView: View {
             onExportWeb: {
                 if let item = selection { Task { await prepareExportWeb(item) } }
             },
+            onExportLibrary: { showingLibraryExport = true },
+            onImportLibrary: { url in startLibraryImport(preselectedURL: url) },
+            onBackupNow: triggerQuickBackup,
+            onSyncNow: triggerQuickSync,
             onCompilerConfigChanged: {
                 externalBackendError = nil
                 if let item = selection {
@@ -191,6 +203,11 @@ struct ContentView: View {
             defaultExportFilename: defaultExportFilename,
             showingExportError: $showingExportError,
             exportErrorMessage: exportErrorMessage,
+            showingLibraryExport: $showingLibraryExport,
+            libraryImportInspection: $libraryImportInspection,
+            showingLibraryNotice: $showingLibraryNotice,
+            libraryNoticeTitle: libraryNoticeTitle,
+            libraryNoticeMessage: libraryNoticeMessage,
             showingWordCount: $showingWordCount,
             statsAlertMessage: statsAlertMessage,
             items: items,
@@ -200,8 +217,9 @@ struct ContentView: View {
             onConfirmRename: {
                 if let item = itemToRename {
                     item.title = renameTitle
-                    item.timestamp = Date()
+                    item.refreshMetadata()
                     try? modelContext.save()
+                    syncEngine.scheduleLocalChangeSync()
                 }
             }
         )
@@ -210,56 +228,126 @@ struct ContentView: View {
     // MARK: - Subviews
 
     private var sidebarView: some View {
-        Group {
-            if items.isEmpty {
-                ContentUnavailableView {
-                    Label(String(localized: "No Stories Yet"), systemImage: "doc.text")
-                } description: {
-                    Text(String(localized: "Create a new Ink file or open a sample story."))
-                } actions: {
-                    Button(String(localized: "New Ink File"), action: addItem)
-                        .inkiesGlassProminentButtonStyle()
-                }
-            } else {
-                List(selection: $selection) {
-                    ForEach(filteredItems) { item in
-                        NavigationLink(value: item) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title.isEmpty ? String(localized: "Untitled") : item.title)
-                                    .font(.body)
-                                    .lineLimit(1)
-                                Text(item.timestamp, format: .dateTime.month().day().hour().minute())
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.vertical, 2)
-                        }
-                        .contextMenu {
-                            Button(String(localized: "Rename")) {
-                                itemToRename = item
-                                renameTitle = item.title
-                                showingRenameAlert = true
-                            }
-                            Button(String(localized: "Delete"), role: .destructive) {
-                                deleteItem(item)
-                            }
-                            Divider()
-                            Menu(String(localized: "Export...")) {
-                                Button(String(localized: "Export Ink (.ink)")) { prepareExportInk(item) }
-                                Button(String(localized: "Export JSON (.json)")) {
-                                    Task { await prepareExportJson(item) }
-                                }
-                                Button(String(localized: "Export Web (.html)")) {
-                                    Task { await prepareExportWeb(item) }
-                                }
-                            }
-                        }
+        VStack(spacing: 0) {
+            Group {
+                if items.isEmpty {
+                    ContentUnavailableView {
+                        Label(String(localized: "No Stories Yet"), systemImage: "doc.text")
+                    } description: {
+                        Text(String(localized: "Create a new Ink file or open a sample story."))
+                    } actions: {
+                        Button(String(localized: "New Ink File"), action: addItem)
+                            .inkiesGlassProminentButtonStyle()
                     }
-                    .onDelete(perform: deleteItems)
+                } else {
+                    List(selection: $selection) {
+                        ForEach(filteredItems) { item in
+                            NavigationLink(value: item) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(item.title.isEmpty ? String(localized: "Untitled") : item.title)
+                                        .font(.body)
+                                        .lineLimit(1)
+                                    Text(item.timestamp, format: .dateTime.month().day().hour().minute())
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 2)
+                            }
+                            .contextMenu {
+                                Button(String(localized: "Rename")) {
+                                    itemToRename = item
+                                    renameTitle = item.title
+                                    showingRenameAlert = true
+                                }
+                                Button(String(localized: "Delete"), role: .destructive) {
+                                    deleteItem(item)
+                                }
+                                Divider()
+                                Menu(String(localized: "Export...")) {
+                                    Button(String(localized: "Export Ink (.ink)")) { prepareExportInk(item) }
+                                    Button(String(localized: "Export JSON (.json)")) {
+                                        Task { await prepareExportJson(item) }
+                                    }
+                                    Button(String(localized: "Export Web (.html)")) {
+                                        Task { await prepareExportWeb(item) }
+                                    }
+                                }
+                            }
+                        }
+                        .onDelete(perform: deleteItems)
+                    }
+                    .listStyle(.sidebar)
                 }
-                .listStyle(.sidebar)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if syncEngine.isEnabled {
+                Divider()
+                sidebarSyncFooter
             }
         }
+    }
+
+    private var sidebarSyncFooter: some View {
+        HStack(spacing: 6) {
+            Button {
+                openSettings()
+            } label: {
+                HStack(spacing: 6) {
+                    switch syncEngine.status {
+                    case .syncing:
+                        ProgressView()
+                            .controlSize(.mini)
+                        Text(String(localized: "Syncing..."))
+                    case .idle(let lastSynced):
+                        Image(systemName: syncEngine.isEncrypted ? "lock.fill" : "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                        if let lastSynced {
+                            Text(String(localized: "Synced \(lastSynced.formatted(.relative(presentation: .named)))"))
+                        } else {
+                            Text(String(localized: "Folder Sync On"))
+                        }
+                    case .error:
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                        Text(String(localized: "Sync Issue"))
+                    case .disabled:
+                        EmptyView()
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+
+            Spacer(minLength: 4)
+
+            if !syncEngine.recentConflicts.isEmpty {
+                Button {
+                    openSettings()
+                } label: {
+                    Text("\(syncEngine.recentConflicts.count)")
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Color.orange.opacity(0.2), in: Capsule())
+                        .foregroundStyle(.orange)
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "Sync conflicts detected. Open Library settings to review."))
+            }
+
+            Button(action: triggerQuickSync) {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .font(.caption2)
+            }
+            .buttonStyle(.borderless)
+            .disabled(syncEngine.status == .syncing)
+            .help(String(localized: "Sync Library Now"))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
     }
 
     @ViewBuilder
@@ -364,20 +452,39 @@ struct ContentView: View {
 
         ToolbarItemGroup(placement: .primaryAction) {
             Menu {
-                Button(String(localized: "Export Ink (.ink)")) {
-                    if let item = selection { prepareExportInk(item) }
+                Section(String(localized: "Current Story")) {
+                    Button(String(localized: "Export Ink (.ink)")) {
+                        if let item = selection { prepareExportInk(item) }
+                    }
+                    .disabled(selection == nil)
+
+                    Button(String(localized: "Export JSON (.json)")) {
+                        if let item = selection { Task { await prepareExportJson(item) } }
+                    }
+                    .disabled(selection == nil)
+
+                    Button(String(localized: "Export Web (.html)")) {
+                        if let item = selection { Task { await prepareExportWeb(item) } }
+                    }
+                    .disabled(selection == nil)
                 }
-                Button(String(localized: "Export JSON (.json)")) {
-                    if let item = selection { Task { await prepareExportJson(item) } }
-                }
-                Button(String(localized: "Export Web (.html)")) {
-                    if let item = selection { Task { await prepareExportWeb(item) } }
+
+                Divider()
+
+                Section(String(localized: "Library")) {
+                    Button(String(localized: "Export Library...")) {
+                        showingLibraryExport = true
+                    }
+                    .disabled(items.isEmpty)
+
+                    Button(String(localized: "Import into Library...")) {
+                        startLibraryImport(preselectedURL: nil)
+                    }
                 }
             } label: {
                 Label(String(localized: "Export"), systemImage: "square.and.arrow.up")
             }
-            .help(String(localized: "Export Story"))
-            .disabled(selection == nil)
+            .help(String(localized: "Export Story or Library"))
         }
 
         if #available(macOS 26, *) {
@@ -398,6 +505,18 @@ struct ContentView: View {
     // MARK: - Lifecycle & Compilation
 
     private func handleAppear() {
+        var didBackfill = false
+        for item in items where item.ensureMetadataBackfilled() {
+            didBackfill = true
+        }
+        if didBackfill {
+            try? modelContext.save()
+        }
+
+        backupManager.startScheduler(modelContainer: inkiesApp.sharedModelContainer)
+        syncEngine.startWatching(modelContainer: inkiesApp.sharedModelContainer)
+        syncEngine.triggerSyncIfEnabled(context: modelContext)
+
         if selection == nil, let first = items.first {
             selection = first
         }
@@ -409,6 +528,7 @@ struct ContentView: View {
     }
 
     private func handleSelectionChange(_ newValue: Item?) {
+        metadataSaveTask?.cancel()
         debounceTask?.cancel()
         compilationTask?.cancel()
         webViewHandler.resetDocumentSession()
@@ -434,6 +554,20 @@ struct ContentView: View {
     private func handleContentEdit(_ newValue: String?) {
         guard let content = newValue else { return }
         outlineItems = InkOutlineParser.parse(content)
+
+        if let editedItem = selection {
+            metadataSaveTask?.cancel()
+            metadataSaveTask = Task {
+                try? await Task.sleep(for: .milliseconds(1500))
+                guard !Task.isCancelled else { return }
+                let computed = Item.computeContentHash(title: editedItem.title, content: editedItem.content)
+                if computed != editedItem.contentHash {
+                    editedItem.refreshMetadata()
+                    try? modelContext.save()
+                    syncEngine.scheduleLocalChangeSync()
+                }
+            }
+        }
 
         guard isAutoRenderEnabled, content != lastCompiledContent else { return }
         debounceTask?.cancel()
@@ -604,6 +738,59 @@ struct ContentView: View {
         }
     }
 
+    private func saveActiveProject() {
+        metadataSaveTask?.cancel()
+        if let item = selection {
+            let computed = Item.computeContentHash(title: item.title, content: item.content)
+            if computed != item.contentHash {
+                item.refreshMetadata()
+            }
+        }
+        try? modelContext.save()
+        syncEngine.scheduleLocalChangeSync()
+    }
+
+    private func startLibraryImport(preselectedURL: URL?) {
+        if let url = preselectedURL {
+            do {
+                libraryImportInspection = try LibraryArchiveService.inspectImportSource(at: url)
+            } catch {
+                libraryNoticeTitle = String(localized: "Import Failed")
+                libraryNoticeMessage = error.localizedDescription
+                showingLibraryNotice = true
+            }
+            return
+        }
+
+        if let inspection = LibraryImportPanelPresenter.pickImportSource() {
+            libraryImportInspection = inspection
+        }
+    }
+
+    private func triggerQuickBackup() {
+        do {
+            _ = try backupManager.performBackup(context: modelContext, force: true, reason: .manual)
+            libraryNoticeTitle = String(localized: "Backup Complete")
+            libraryNoticeMessage = String(localized: "Saved a snapshot to \(backupManager.effectiveDisplayPath).")
+            showingLibraryNotice = true
+        } catch {
+            libraryNoticeTitle = String(localized: "Backup Failed")
+            libraryNoticeMessage = error.localizedDescription
+            showingLibraryNotice = true
+        }
+    }
+
+    private func triggerQuickSync() {
+        guard syncEngine.isEnabled else { return }
+        do {
+            try syncEngine.syncNow(context: modelContext)
+        } catch {
+            libraryNoticeTitle = String(localized: "Sync Failed")
+            libraryNoticeMessage = error.localizedDescription
+            showingLibraryNotice = true
+        }
+    }
+
     private func addItem() {
         withAnimation {
             let newItem = Item(
@@ -614,6 +801,7 @@ struct ContentView: View {
             modelContext.insert(newItem)
             selection = newItem
             try? modelContext.save()
+            syncEngine.scheduleLocalChangeSync()
         }
     }
 
@@ -628,6 +816,7 @@ struct ContentView: View {
             modelContext.insert(newItem)
             selection = newItem
             try? modelContext.save()
+            syncEngine.scheduleLocalChangeSync()
         }
     }
 
@@ -635,8 +824,12 @@ struct ContentView: View {
         if selection?.id == item.id {
             selection = nil
         }
+        modelContext.insert(
+            DeletedDocumentTombstone(uuid: item.uuid, deletedAt: Date(), lastKnownTitle: item.title)
+        )
         modelContext.delete(item)
         try? modelContext.save()
+        syncEngine.scheduleLocalChangeSync()
     }
 
     private func deleteItems(offsets: IndexSet) {
@@ -646,9 +839,13 @@ struct ContentView: View {
                 if selection?.id == item.id {
                     selection = nil
                 }
+                modelContext.insert(
+                    DeletedDocumentTombstone(uuid: item.uuid, deletedAt: Date(), lastKnownTitle: item.title)
+                )
                 modelContext.delete(item)
             }
             try? modelContext.save()
+            syncEngine.scheduleLocalChangeSync()
         }
     }
 }
@@ -733,6 +930,10 @@ private struct ContentNotificationBindings: ViewModifier {
     let onExportInk: () -> Void
     let onExportJSON: () -> Void
     let onExportWeb: () -> Void
+    let onExportLibrary: () -> Void
+    let onImportLibrary: (URL?) -> Void
+    let onBackupNow: () -> Void
+    let onSyncNow: () -> Void
     let onCompilerConfigChanged: () -> Void
 
     func body(content: Content) -> some View {
@@ -763,6 +964,10 @@ private struct ContentNotificationBindings: ViewModifier {
             onExportInk: onExportInk,
             onExportJSON: onExportJSON,
             onExportWeb: onExportWeb,
+            onExportLibrary: onExportLibrary,
+            onImportLibrary: onImportLibrary,
+            onBackupNow: onBackupNow,
+            onSyncNow: onSyncNow,
             onCompilerConfigChanged: onCompilerConfigChanged
         )
     }
@@ -803,6 +1008,10 @@ private struct SecondaryNotificationGroup: ViewModifier {
     let onExportInk: () -> Void
     let onExportJSON: () -> Void
     let onExportWeb: () -> Void
+    let onExportLibrary: () -> Void
+    let onImportLibrary: (URL?) -> Void
+    let onBackupNow: () -> Void
+    let onSyncNow: () -> Void
     let onCompilerConfigChanged: () -> Void
 
     func body(content: Content) -> some View {
@@ -814,6 +1023,12 @@ private struct SecondaryNotificationGroup: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: .inkiesExportInk)) { _ in onExportInk() }
             .onReceive(NotificationCenter.default.publisher(for: .inkiesExportJSON)) { _ in onExportJSON() }
             .onReceive(NotificationCenter.default.publisher(for: .inkiesExportWeb)) { _ in onExportWeb() }
+            .onReceive(NotificationCenter.default.publisher(for: .inkiesExportLibrary)) { _ in onExportLibrary() }
+            .onReceive(NotificationCenter.default.publisher(for: .inkiesImportLibrary)) { notification in
+                onImportLibrary(notification.object as? URL)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .inkiesBackupNow)) { _ in onBackupNow() }
+            .onReceive(NotificationCenter.default.publisher(for: .inkiesSyncNow)) { _ in onSyncNow() }
             .onReceive(NotificationCenter.default.publisher(for: .inkiesCompilerConfigChanged)) { _ in onCompilerConfigChanged() }
     }
 }
@@ -829,6 +1044,11 @@ private struct ContentPresentationBindings: ViewModifier {
     let defaultExportFilename: String
     @Binding var showingExportError: Bool
     let exportErrorMessage: String
+    @Binding var showingLibraryExport: Bool
+    @Binding var libraryImportInspection: LibraryImportInspection?
+    @Binding var showingLibraryNotice: Bool
+    let libraryNoticeTitle: String
+    let libraryNoticeMessage: String
     @Binding var showingWordCount: Bool
     let statsAlertMessage: String
     let items: [Item]
@@ -850,6 +1070,12 @@ private struct ContentPresentationBindings: ViewModifier {
                     onSelectOutline: onSelectOutline
                 )
             }
+            .sheet(isPresented: $showingLibraryExport) {
+                LibraryExportSheet(items: items)
+            }
+            .sheet(item: $libraryImportInspection) { inspection in
+                LibraryImportSheet(inspection: inspection)
+            }
             .alert(String(localized: "Rename Document"), isPresented: $showingRenameAlert) {
                 TextField(String(localized: "New Title"), text: $renameTitle)
                 Button(String(localized: "Rename"), action: onConfirmRename)
@@ -866,6 +1092,11 @@ private struct ContentPresentationBindings: ViewModifier {
             } message: {
                 Text(exportErrorMessage)
             }
+            .alert(libraryNoticeTitle, isPresented: $showingLibraryNotice) {
+                Button(String(localized: "OK")) {}
+            } message: {
+                Text(libraryNoticeMessage)
+            }
             .alert(String(localized: "Document Statistics"), isPresented: $showingWordCount) {
                 Button(String(localized: "OK")) {}
             } message: {
@@ -877,5 +1108,7 @@ private struct ContentPresentationBindings: ViewModifier {
 #Preview {
     ContentView()
         .environment(AppAppearanceController())
-        .modelContainer(for: Item.self, inMemory: true)
+        .environment(LibraryBackupManager())
+        .environment(FolderSyncEngine())
+        .modelContainer(for: [Item.self, DeletedDocumentTombstone.self], inMemory: true)
 }
